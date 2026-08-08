@@ -1,0 +1,24 @@
+/* ========================================
+   Steps Section Custom Styles
+   ======================================== */
+
+/* Steps Section Gradient Background */
+.steps-card-bg {
+    background: linear-gradient(0deg, #E5F2F6, #E5F2F6);
+}
+
+/* Custom Step Card Arch/Dome */
+.step-dome-top {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+}
+
+/* Step Card Bottom Title (Registrasi, Lakukan tes, Temukan) */
+.step-card-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 100%;
+    letter-spacing: 0.28px;
+    color: #FFFFFF;
+}

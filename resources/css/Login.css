@@ -1,0 +1,46 @@
+/* ========================================
+   Login Page Custom Styles
+   ======================================== */
+
+@import './Register.css';
+
+.auth-forgot-link {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: #BE3334;
+    text-align: center;
+    display: block;
+    margin-top: 1rem;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.auth-forgot-link:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+}
+
+.auth-register-prompt {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: #000000;
+    text-align: center;
+    display: block;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-register-link {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #398FA7;
+    text-decoration: underline;
+    transition: color 0.2s;
+}
+
+.auth-register-link:hover {
+    color: #266b7d;
+}

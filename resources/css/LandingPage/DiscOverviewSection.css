@@ -1,0 +1,8 @@
+/* ========================================
+   Disc Overview Section Custom Styles
+   ======================================== */
+
+/* Card Explanation Gradient Background */
+.explanation-card-bg {
+    background: linear-gradient(180deg, #ABE9ED 0%, #FFFFFF 34.62%, #C3F8F4 98.56%);
+}

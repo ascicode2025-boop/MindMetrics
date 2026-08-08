@@ -1,0 +1,315 @@
+/* ========================================
+   Register & Auth Custom Styles (Proportionally Large & Spacious)
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap');
+
+.auth-page-bg {
+    min-height: 100vh;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.auth-card-wrapper {
+    width: 95%;
+    max-width: 1120px;
+    margin: 1.5rem auto 0;
+    padding: 2.5rem 1rem 2rem;
+    position: relative;
+    z-index: 10;
+}
+
+/* Hanging Dome/Arch Badge */
+.auth-badge-container {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 30;
+    margin-bottom: 0;
+}
+
+.auth-badge {
+    width: 160px;
+    height: 100px;
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: linear-gradient(180deg, #D5F6F6 0%, #EBFBF9 100%);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(185, 238, 245, 0.85);
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 0.6rem;
+    padding-top: 0.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    margin-right: 60px;
+}
+
+.auth-badge-logo {
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+}
+
+.auth-badge-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #000000;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+}
+
+/* Main Card Container */
+.auth-card {
+    width: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 24px 56px -12px rgba(24, 52, 88, 0.18);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 768px) {
+    .auth-card {
+        border-radius: 44px;
+        flex-direction: row;
+        min-height: 660px; /* Proportionately tall height so it never looks gepeng */
+    }
+}
+
+/* Left Panel - Illustration */
+.auth-left-panel {
+    width: 100%;
+    background: linear-gradient(180deg, #79CADF 0%, #ABE9ED 100%);
+    padding: 3.5rem 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+}
+
+@media (min-width: 768px) {
+    .auth-left-panel {
+        width: 40%;
+        padding: 4rem 2.5rem 3.5rem;
+    }
+}
+
+.auth-know-yourself {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.auth-know-yourself-text {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #183458;
+}
+
+.auth-characters {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    width: 100%;
+}
+
+.auth-character-img {
+    height: 280px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.14));
+}
+
+@media (min-width: 768px) {
+    .auth-character-img {
+        height: 420px; /* Taller character height for great vertical scale */
+    }
+}
+
+/* Right Panel - Form */
+.auth-right-panel {
+    width: 100%;
+    background: linear-gradient(180deg, #E6F8F6 0%, #EDFCF9 100%);
+    padding: 3.5rem 2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+@media (min-width: 768px) {
+    .auth-right-panel {
+        width: 60%;
+        padding: 4.5rem 3.75rem 3.5rem;
+    }
+}
+
+.auth-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 125%;
+    color: #000000;
+    margin-top: 0;
+    letter-spacing: -0.3px;
+}
+
+@media (min-width: 768px) {
+    .auth-title {
+        font-size: 30px;
+    }
+}
+
+.auth-subtitle {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 17px;
+    color: #183458;
+    margin-top: 0.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.auth-label {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #183458;
+    margin-bottom: 0.45rem;
+    display: block;
+}
+
+.auth-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.auth-input {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 9999px;
+    padding: 0.85rem 1.6rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #183458;
+    border: 1px solid #dbeafe;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.04);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.auth-input::placeholder {
+    color: #a0aec0;
+    font-style: italic;
+}
+
+.auth-input:focus {
+    border-color: #79CADF;
+    box-shadow: 0 0 0 3.5px rgba(121, 202, 223, 0.25);
+}
+
+.auth-eye-btn {
+    position: absolute;
+    right: 1.35rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #183458;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    opacity: 0.75;
+    transition: opacity 0.2s;
+}
+
+.auth-eye-btn:hover {
+    opacity: 1;
+}
+
+/* Action Buttons Container */
+.auth-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.auth-btn-back {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #428E9F;
+    background-color: #D4F2F4;
+    border: 1px solid #B2E2E8;
+    border-radius: 9999px;
+    padding: 0.75rem 2.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(66, 142, 159, 0.15);
+}
+
+.auth-btn-back:hover {
+    background-color: #c4ecf0;
+    transform: translateY(-1px);
+}
+
+.auth-btn-submit {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #5BBAD1 0%, #398FA7 100%);
+    border: none;
+    border-radius: 9999px;
+    padding: 0.75rem 3rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(57, 143, 167, 0.4);
+}
+
+.auth-btn-submit:hover {
+    box-shadow: 0 6px 20px rgba(57, 143, 167, 0.52);
+    transform: translateY(-1px);
+}
+
+.auth-btn-submit:active, .auth-btn-back:active {
+    transform: translateY(0);
+}
+
+/* Ensure Footer spans full width in Auth pages */
+.auth-page-bg .footer-container {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 3rem;
+    border-radius: 0;
+}

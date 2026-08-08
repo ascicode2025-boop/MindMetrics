@@ -1,0 +1,51 @@
+/* ========================================
+   Footer Component Custom Styles
+   ======================================== */
+
+.footer-container {
+    width: auto;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    margin-top: 2rem;
+    background-color: #ffffff;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    text-align: center;
+    position: relative;
+    z-index: 20;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+    backdrop-filter: blur(50px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+}
+
+@media (min-width: 768px) {
+    .footer-container {
+        margin-left: -2.5rem;
+        margin-right: -2.5rem;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+    }
+}
+
+.footer-copyright-text {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 150%;
+    letter-spacing: 0%;
+    color: #24547D;
+}
+
+.footer-brand-text {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 150%;
+    letter-spacing: 0%;
+    color: #24547D;
+}

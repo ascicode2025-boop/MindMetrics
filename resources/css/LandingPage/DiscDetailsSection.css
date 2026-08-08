@@ -1,0 +1,30 @@
+/* ========================================
+   Disc Details Section Custom Styles
+   ======================================== */
+
+/* Disc Details Section Radial Gradient Background */
+.disc-details-card-bg {
+    background: radial-gradient(50% 50% at 50% 50%, #FFE8F7 10.1%, #E6F2F6 78.85%, #CCFDF6 100%);
+}
+
+/* Card glassmorphism effect */
+.disc-glass-card {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 24px -4px rgba(16, 75, 100, 0.08);
+}
+
+/* Trait Card (Dominance, Influence, Steadiness, Conscientiousness) */
+.disc-trait-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #93C8D7 100%);
+}
+
+.disc-trait-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 100%;
+    letter-spacing: 0.18px;
+    color: #183458;
+}
