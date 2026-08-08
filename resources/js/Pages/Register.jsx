@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../../css/Register.css';
 import Footer from '../Component/Footer';
+import { authApi } from '../services/api';
+import Swal from 'sweetalert2';
+import ReCAPTCHA from "react-google-recaptcha";
 
-// Eye Icon Component
 function EyeIcon({ open }) {
     if (open) {
         return (
@@ -19,9 +21,9 @@ function EyeIcon({ open }) {
     );
 }
 
-export default function Register() {
+export default function Register({ onNavigate }) {
     const [formData, setFormData] = useState({
-        nama: '',
+        name: '',
         email: '',
         password: '',
         password_confirmation: ''
@@ -29,14 +31,99 @@ export default function Register() {
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState({});
+    
+    const recaptchaRef = useRef();
+
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+
+        if (error === 'not_registered') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Akun Belum Terdaftar',
+                text: 'Akun Google Anda belum terdaftar di sistem kami. Silakan daftar terlebih dahulu.',
+                confirmButtonColor: '#398FA7'
+            });
+            
+            // Hapus parameter dari URL agar popup tidak muncul terus-menerus jika direfresh
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }, []);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+        // Clear field error on change
+        if (errors[e.target.name]) {
+            setErrors({ ...errors, [e.target.name]: '' });
+        }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log('Register Submitted:', formData);
+        setLoading(true);
+        setErrors({});
+
+        const recaptchaToken = recaptchaRef.current?.getValue();
+        if (!recaptchaToken) {
+            setErrors({ 'g-recaptcha-response': ['Harap selesaikan reCAPTCHA terlebih dahulu.'] });
+            setLoading(false);
+            return;
+        }
+
+        const payload = { ...formData, 'g-recaptcha-response': recaptchaToken };
+
+        try {
+            const res = await authApi.register(payload);
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: 'Registrasi berhasil! Silahkan cek email untuk kode OTP.',
+                confirmButtonColor: '#398FA7'
+            }).then(() => {
+                onNavigate('/verify-otp', { email: formData.email, type: 'email_verification' });
+            });
+            
+        } catch (err) {
+            if (recaptchaRef.current) {
+                recaptchaRef.current.reset();
+            }
+
+            if (err.response?.status === 422) {
+                const validationErrors = err.response.data.errors || {};
+                setErrors(validationErrors);
+                
+                let errorHtml = '<ul style="text-align: left;">';
+                for (const key in validationErrors) {
+                    errorHtml += `<li>${validationErrors[key][0]}</li>`;
+                }
+                errorHtml += '</ul>';
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal',
+                    html: errorHtml,
+                    confirmButtonColor: '#398FA7'
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: err.response?.data?.message || 'Terjadi kesalahan. Coba lagi.',
+                    confirmButtonColor: '#398FA7'
+                });
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const navigate = (path) => {
+        window.history.pushState({}, '', path);
+        window.dispatchEvent(new PopStateEvent('popstate'));
     };
 
     return (
@@ -45,9 +132,9 @@ export default function Register() {
                 {/* Hanging Circular Badge */}
                 <div className="auth-badge-container">
                     <div className="auth-badge">
-                        <img 
-                            src="/Assets/LOGO.png" 
-                            alt="Mind Metrics Logo" 
+                        <img
+                            src="/Assets/LOGO.png"
+                            alt="Mind Metrics Logo"
                             className="auth-badge-logo"
                         />
                         <span className="auth-badge-title">Mind Metrics</span>
@@ -58,24 +145,13 @@ export default function Register() {
                 <div className="auth-card">
                     {/* Left Panel: Illustration */}
                     <div className="auth-left-panel">
-                        {/* Top Accent: Know Yourself */}
                         <div className="auth-know-yourself">
                             <span className="text-xl">🧠</span>
                             <span className="auth-know-yourself-text">Know Yourself</span>
                         </div>
-
-                        {/* Character Images */}
                         <div className="auth-characters">
-                            <img 
-                                src="/Assets/Prempuan.png" 
-                                alt="Perempuan" 
-                                className="auth-character-img"
-                            />
-                            <img 
-                                src="/Assets/Laki-laki.png" 
-                                alt="Laki-laki" 
-                                className="auth-character-img"
-                            />
+                            <img src="/Assets/Prempuan.png" alt="Perempuan" className="auth-character-img" />
+                            <img src="/Assets/Laki-laki.png" alt="Laki-laki" className="auth-character-img" />
                         </div>
                     </div>
 
@@ -89,52 +165,54 @@ export default function Register() {
                             <div>
                                 <label className="auth-label" htmlFor="nama">Nama</label>
                                 <div className="auth-input-wrapper">
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         id="nama"
-                                        name="nama"
-                                        value={formData.nama}
+                                        name="name"
+                                        value={formData.name}
                                         onChange={handleChange}
-                                        placeholder="Masukkan Nama..." 
-                                        className="auth-input"
+                                        placeholder="Masukkan Nama..."
+                                        className={`auth-input ${errors.name ? 'auth-input-error' : ''}`}
                                         required
                                     />
                                 </div>
+                                {errors.name && <p className="auth-field-error">{errors.name[0]}</p>}
                             </div>
 
                             {/* Field: Email */}
                             <div>
                                 <label className="auth-label" htmlFor="email">Email</label>
                                 <div className="auth-input-wrapper">
-                                    <input 
-                                        type="email" 
+                                    <input
+                                        type="email"
                                         id="email"
                                         name="email"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        placeholder="Masukkan Email..." 
-                                        className="auth-input"
+                                        placeholder="Masukkan Email..."
+                                        className={`auth-input ${errors.email ? 'auth-input-error' : ''}`}
                                         required
                                     />
                                 </div>
+                                {errors.email && <p className="auth-field-error">{errors.email[0]}</p>}
                             </div>
 
                             {/* Field: Kata Sandi */}
                             <div>
                                 <label className="auth-label" htmlFor="password">Kata Sandi</label>
                                 <div className="auth-input-wrapper">
-                                    <input 
-                                        type={showPassword ? "text" : "password"} 
+                                    <input
+                                        type={showPassword ? "text" : "password"}
                                         id="password"
                                         name="password"
                                         value={formData.password}
                                         onChange={handleChange}
-                                        placeholder="Masukkan Kata Sandi..." 
-                                        className="auth-input pr-10"
+                                        placeholder="Masukkan Kata Sandi..."
+                                        className={`auth-input pr-10 ${errors.password ? 'auth-input-error' : ''}`}
                                         required
                                     />
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         onClick={() => setShowPassword(!showPassword)}
                                         className="auth-eye-btn"
                                         aria-label="Toggle password visibility"
@@ -142,24 +220,25 @@ export default function Register() {
                                         <EyeIcon open={showPassword} />
                                     </button>
                                 </div>
+                                {errors.password && <p className="auth-field-error">{errors.password[0]}</p>}
                             </div>
 
                             {/* Field: Konfirmasi Kata Sandi */}
                             <div>
                                 <label className="auth-label" htmlFor="password_confirmation">Konfirmasi Kata Sandi</label>
                                 <div className="auth-input-wrapper">
-                                    <input 
-                                        type={showConfirmPassword ? "text" : "password"} 
+                                    <input
+                                        type={showConfirmPassword ? "text" : "password"}
                                         id="password_confirmation"
                                         name="password_confirmation"
                                         value={formData.password_confirmation}
                                         onChange={handleChange}
-                                        placeholder="Masukkan Kata Sandi..." 
+                                        placeholder="Masukkan Kata Sandi..."
                                         className="auth-input pr-10"
                                         required
                                     />
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                         className="auth-eye-btn"
                                         aria-label="Toggle confirm password visibility"
@@ -169,13 +248,22 @@ export default function Register() {
                                 </div>
                             </div>
 
+                            {/* Field: reCAPTCHA */}
+                            <div className="flex flex-col items-center justify-center my-4">
+                                <ReCAPTCHA
+                                    ref={recaptchaRef}
+                                    sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
+                                />
+                                {errors['g-recaptcha-response'] && <p className="auth-field-error mt-2">{errors['g-recaptcha-response'][0]}</p>}
+                            </div>
+
                             {/* Action Buttons */}
                             <div className="auth-actions">
-                                <a href="/" className="auth-btn-back">
+                                <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="auth-btn-back">
                                     Kembali
                                 </a>
-                                <button type="submit" className="auth-btn-submit">
-                                    Daftar
+                                <button type="submit" className="auth-btn-submit" disabled={loading}>
+                                    {loading ? 'Mendaftar...' : 'Daftar'}
                                 </button>
                             </div>
                         </form>
@@ -183,7 +271,6 @@ export default function Register() {
                 </div>
             </main>
 
-            {/* Global Footer */}
             <Footer />
         </div>
     );
