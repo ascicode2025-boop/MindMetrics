@@ -1,0 +1,444 @@
+/* ==========================================================================
+   DaftarPeserta Admin Page Styles
+   ========================================================================== */
+
+.admin-peserta-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* Page Header Title */
+.admin-peserta-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-peserta-title-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-title-dash {
+    width: 24px;
+    height: 4px;
+    background-color: #257393;
+    border-radius: 4px;
+}
+
+.admin-peserta-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #257393;
+    margin: 0;
+    letter-spacing: -0.3px;
+}
+
+.admin-peserta-subtitle {
+    font-size: 15px;
+    font-weight: 500;
+    color: #5a7184;
+    margin: 0;
+}
+
+/* Controls Bar (Search + Filter Dropdowns) */
+.admin-peserta-controls-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-filter-label-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    padding-right: 4px;
+}
+
+.admin-controls-inputs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Search Box */
+.admin-search-box {
+    position: relative;
+    width: 320px;
+    max-width: 100%;
+}
+
+.admin-search-input {
+    width: 100%;
+    padding: 12px 45px 12px 24px;
+    border-radius: 50px;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+    outline: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.admin-search-input::placeholder {
+    color: #94a3b8;
+}
+
+.admin-search-input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 4px 20px rgba(56, 189, 248, 0.15);
+}
+
+.admin-search-icon {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+/* Filter Select Dropdowns */
+.admin-filters-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.admin-filter-select-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.admin-filter-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 50px;
+    padding: 10px 38px 10px 42px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.admin-filter-select:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+}
+
+.select-icon-left {
+    position: absolute;
+    left: 16px;
+    color: #1e293b;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+}
+
+.select-arrow-right {
+    position: absolute;
+    right: 16px;
+    color: #64748b;
+    pointer-events: none;
+    font-size: 10px;
+}
+
+/* Table Card Container */
+.admin-peserta-table-card {
+    background-color: #ffffff;
+    border-radius: 24px;
+    padding: 28px 32px;
+    box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow: hidden;
+}
+
+.admin-peserta-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.admin-peserta-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-peserta-table th {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    padding: 14px 18px;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.admin-peserta-table td {
+    font-size: 14px;
+    padding: 16px 18px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.admin-peserta-table tr:last-child td {
+    border-bottom: none;
+}
+
+.col-email {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.col-date-tes {
+    color: #475569;
+    font-weight: 500;
+}
+
+/* Status Badges */
+.status-pill {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.status-pill-completed {
+    background-color: #bbf7d0;
+    color: #166534;
+}
+
+.status-pill-pending {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+/* Action Button (Lihat) */
+.btn-action-lihat {
+    background: linear-gradient(135deg, #6BB6D6 0%, #4D9EBE 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(77, 158, 190, 0.3);
+    transition: all 0.2s ease;
+    outline: none;
+    white-space: nowrap;
+}
+
+.btn-action-lihat:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(77, 158, 190, 0.4);
+    background: linear-gradient(135deg, #5aa7c7 0%, #3e8dae 100%);
+}
+
+.btn-action-lihat:active {
+    transform: translateY(0);
+}
+
+/* Pagination Section */
+.admin-pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.pagination-arrow-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: #132d46;
+    color: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.pagination-arrow-btn:hover {
+    background-color: #1e3a5f;
+    transform: scale(1.05);
+}
+
+.pagination-pills-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px;
+    border: 1.5px solid #132d46;
+    border-radius: 50px;
+    background-color: #ffffff;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.page-num-btn {
+    background: transparent;
+    border: none;
+    color: #132d46;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.page-num-btn.active {
+    background-color: #132d46;
+    color: #ffffff;
+}
+
+.page-num-btn:hover:not(.active) {
+    background-color: #f1f5f9;
+}
+
+.page-dots {
+    color: #132d46;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .admin-controls-inputs-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .admin-search-box {
+        width: 100%;
+    }
+
+    .admin-filters-group {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .admin-filter-select-wrapper {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-filter-select {
+        width: 100%;
+        padding-left: 36px;
+        padding-right: 28px;
+        font-size: 12.5px;
+    }
+
+    .select-icon-left {
+        left: 12px;
+    }
+
+    .select-arrow-right {
+        right: 12px;
+    }
+
+    .admin-peserta-table-card {
+        padding: 18px 14px;
+        border-radius: 18px;
+    }
+
+    .pagination-pills-bar {
+        padding: 3px 8px;
+        gap: 4px;
+    }
+
+    .page-num-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-filters-group {
+        flex-direction: column;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .admin-filter-select-wrapper {
+        width: 100%;
+    }
+
+    .admin-peserta-title {
+        font-size: 20px;
+    }
+
+    .admin-peserta-subtitle {
+        font-size: 12.5px;
+    }
+
+    .btn-action-lihat {
+        padding: 6px 16px;
+        font-size: 12px;
+    }
+
+    .admin-pagination-container {
+        gap: 6px;
+    }
+
+    .pagination-arrow-btn {
+        width: 30px;
+        height: 30px;
+    }
+}

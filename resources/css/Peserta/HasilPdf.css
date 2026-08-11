@@ -1,0 +1,186 @@
+/* ============================================================
+   HasilPdf.css — Styling Halaman PDF Viewer Native Hasil Tes DISC
+   ============================================================ */
+
+/* Font Imports */
+@import url('https://fonts.googleapis.com/css2?family=Georama:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+    font-family: 'Geom';
+    src: url('/Assets/fonts/Geom-Regular.ttf') format('truetype'),
+         url('/Assets/fonts/Geom-Bold.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+.hasilpdf-page {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, #c7f7ef 0%, #d8faf3 100%);
+    font-family: 'Geom', 'Georama', 'Plus Jakarta Sans', sans-serif;
+    color: #0c233e;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Seamless Navbar Integration */
+.hasilpdf-page .peserta-navbar-container {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Background Ambient Glow & Stars */
+.hasilpdf-bg-glow {
+    position: fixed;
+    top: 50px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(199, 247, 239, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hasilpdf-star-wrapper {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(1.5px);
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(6deg);
+    }
+}
+
+.star-anim-1 { animation: starFloat 4s ease-in-out infinite; }
+.star-anim-2 { animation: starFloat 5s ease-in-out infinite 1s; }
+.star-anim-3 { animation: starFloat 3.5s ease-in-out infinite 0.5s; }
+
+/* Main Content Container */
+.hasilpdf-main-container {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 24px 60px;
+    position: relative;
+    z-index: 5;
+    box-sizing: border-box;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Top Action Button */
+.hasilpdf-top-actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 18px;
+}
+
+.hasilpdf-btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #4caac4 0%, #3a8da3 50%, #257393 100%);
+    color: #ffffff;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 11px 28px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 115, 147, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hasilpdf-btn-download:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(37, 115, 147, 0.45);
+}
+
+/* PDF Native Viewer Container */
+.hasilpdf-viewer-card {
+    width: 100%;
+    height: 750px;
+    background: #323639;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    position: relative;
+}
+
+.hasilpdf-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #323639;
+}
+
+.hasilpdf-loading-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-family: 'Geom', sans-serif;
+    gap: 14px;
+}
+
+.hasilpdf-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spinPdf 0.8s linear infinite;
+}
+
+@keyframes spinPdf {
+    to { transform: rotate(360deg); }
+}
+
+/* Hidden container for rendering HTML before converting to PDF */
+.hasilpdf-hidden-render {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+    width: 210mm;
+    visibility: hidden;
+}
+
+/* Print Rules */
+@media print {
+    .hasilpdf-page .peserta-navbar-container,
+    .hasilpdf-top-actions,
+    footer {
+        display: none !important;
+    }
+
+    .hasilpdf-page,
+    .hasilpdf-main-container,
+    .hasilpdf-viewer-card {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        height: 100vh !important;
+    }
+}

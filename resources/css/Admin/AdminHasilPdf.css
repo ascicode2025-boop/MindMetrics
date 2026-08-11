@@ -1,0 +1,243 @@
+/* ==========================================================================
+   Admin Hasil PDF Page Styles
+   ========================================================================== */
+
+.admin-hasilpdf-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* Nav & Top Action Bar */
+.admin-hasilpdf-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
+}
+
+.admin-back-btn:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateX(-2px);
+}
+
+.admin-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #2b7a9e 0%, #1e5a77 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(43, 122, 158, 0.3);
+    transition: all 0.22s ease;
+}
+
+.admin-download-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(43, 122, 158, 0.4);
+}
+
+.admin-download-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Header Section */
+.admin-hasilpdf-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* PDF Viewer Card Container */
+.admin-hasilpdf-viewer-card {
+    background-color: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    min-height: 780px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-hasilpdf-loading-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 500px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.admin-hasilpdf-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2b7a9e;
+    border-radius: 50%;
+    animation: adminPdfSpin 0.8s linear infinite;
+}
+
+@keyframes adminPdfSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.admin-hasilpdf-iframe {
+    width: 100%;
+    height: 820px;
+    border: none;
+}
+
+/* Success Download Modal */
+.admin-pdf-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: adminPdfFadeIn 0.2s ease;
+}
+
+.admin-pdf-modal-card {
+    background: #ffffff;
+    border-radius: 24px;
+    width: 340px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: adminPdfSlideUp 0.25s ease;
+}
+
+.admin-pdf-modal-header-line {
+    height: 12px;
+    background: linear-gradient(90deg, #4caac4 0%, #257393 100%);
+}
+
+.admin-pdf-modal-body {
+    padding: 28px 24px;
+    text-align: center;
+    font-family: inherit;
+}
+
+.admin-pdf-modal-icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4caac4, #257393);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.admin-pdf-modal-body h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0c233e;
+    margin: 0 0 8px;
+}
+
+.admin-pdf-modal-body p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 20px;
+}
+
+.admin-pdf-modal-body button {
+    background: linear-gradient(135deg, #4caac4 0%, #257393 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 40px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 115, 147, 0.3);
+    transition: opacity 0.2s ease;
+}
+
+.admin-pdf-modal-body button:hover {
+    opacity: 0.9;
+}
+
+@keyframes adminPdfFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes adminPdfSlideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   Responsive Modes
+   ========================================================================== */
+@media (max-width: 640px) {
+    .admin-hasilpdf-nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-back-btn,
+    .admin-download-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .admin-hasilpdf-iframe {
+        height: 600px;
+    }
+
+    .admin-hasilpdf-viewer-card {
+        min-height: 550px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-pdf-modal-card {
+        width: 90%;
+        border-radius: 20px;
+    }
+
+    .admin-hasilpdf-iframe {
+        height: 500px;
+    }
+}

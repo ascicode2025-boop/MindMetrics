@@ -1,0 +1,218 @@
+/* ============================================================
+   Loading.css — Animated AI Thinking Loading Component
+   ============================================================ */
+
+/* Font Imports */
+@import url('https://fonts.googleapis.com/css2?family=Georama:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+    font-family: 'Geom';
+    src: url('/Assets/fonts/Geom-Regular.ttf') format('truetype'),
+         url('/Assets/fonts/Geom-Bold.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+.loading-page {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, #c7f7ef 0%, #d8faf3 100%);
+    font-family: 'Geom', 'Georama', 'Plus Jakarta Sans', sans-serif;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+/* Background Ambient Glow */
+.loading-bg-glow {
+    position: fixed;
+    top: -80px;
+    right: -80px;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(199, 247, 239, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Floating Stars */
+.loading-star-wrapper {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(1.5px);
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(6deg);
+    }
+}
+
+.star-anim-1 {
+    animation: starFloat 4s ease-in-out infinite;
+}
+
+.star-anim-2 {
+    animation: starFloat 5s ease-in-out infinite 1s;
+}
+
+.star-anim-3 {
+    animation: starFloat 3.5s ease-in-out infinite 0.5s;
+}
+
+/* Top Logo */
+.loading-logo-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-top: 36px;
+}
+
+.loading-logo-img {
+    height: 56px;
+    width: auto;
+    object-fit: contain;
+}
+
+.loading-logo-text {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #0c233e;
+    letter-spacing: -0.01em;
+}
+
+/* Center AI Thinking Loader */
+.loading-center-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+    margin-top: -30px;
+}
+
+.loading-blobs-wrapper {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    animation: rotateBlobsContainer 2.6s linear infinite;
+}
+
+@keyframes rotateBlobsContainer {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.blob-yellow {
+    position: absolute;
+    width: 220px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 195, 41, 0.9) 0%, rgba(245, 171, 11, 0.5) 60%, rgba(245, 171, 11, 0) 100%);
+    filter: blur(36px);
+    top: 20px;
+    right: 15px;
+    animation: pulseBlobYellow 1.6s ease-in-out infinite alternate;
+}
+
+.blob-green {
+    position: absolute;
+    width: 210px;
+    height: 165px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(46, 178, 106, 0.9) 0%, rgba(39, 148, 88, 0.5) 60%, rgba(39, 148, 88, 0) 100%);
+    filter: blur(38px);
+    bottom: 20px;
+    left: 15px;
+    animation: pulseBlobGreen 1.6s ease-in-out infinite alternate 0.4s;
+}
+
+.blob-blue {
+    position: absolute;
+    width: 180px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.75) 0%, rgba(37, 115, 147, 0.4) 60%, rgba(37, 115, 147, 0) 100%);
+    filter: blur(34px);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulseBlobBlue 1.6s ease-in-out infinite alternate 0.8s;
+}
+
+@keyframes pulseBlobYellow {
+    0% {
+        transform: scale(0.85) translate(0, 0);
+    }
+    100% {
+        transform: scale(1.2) translate(18px, -12px);
+    }
+}
+
+@keyframes pulseBlobGreen {
+    0% {
+        transform: scale(0.85) translate(0, 0);
+    }
+    100% {
+        transform: scale(1.2) translate(-18px, 12px);
+    }
+}
+
+@keyframes pulseBlobBlue {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.25);
+    }
+}
+
+.loading-text {
+    position: relative;
+    z-index: 12;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: #0c233e;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-align: center;
+    animation: textGlow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+    0% {
+        opacity: 0.85;
+        transform: scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1.02);
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+    }
+}

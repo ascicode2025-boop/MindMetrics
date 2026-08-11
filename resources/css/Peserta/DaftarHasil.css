@@ -1,0 +1,198 @@
+/* ═══════════════════════════════════════════════════════════
+   DaftarHasil.css — Halaman Daftar Hasil Tes Peserta
+═══════════════════════════════════════════════════════════ */
+
+.daftar-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(160deg, #d4f5ed 0%, #e8fcf5 40%, #c8f0e4 80%, #b8ead8 100%);
+    font-family: 'Inter', 'Outfit', sans-serif;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* ── Floating Stars ── */
+.daftar-star {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+.daftar-star-anim-1 { animation-name: daftarFloat1; animation-duration: 3.2s; }
+.daftar-star-anim-2 { animation-name: daftarFloat2; animation-duration: 2.8s; }
+.daftar-star-anim-3 { animation-name: daftarFloat3; animation-duration: 3.6s; }
+
+@keyframes daftarFloat1 { from { transform: translateY(0px) rotate(0deg); } to { transform: translateY(-10px) rotate(12deg); } }
+@keyframes daftarFloat2 { from { transform: translateY(0px) rotate(0deg); } to { transform: translateY(-8px) rotate(-10deg); } }
+@keyframes daftarFloat3 { from { transform: translateY(0px) rotate(0deg); } to { transform: translateY(-12px) rotate(8deg); } }
+
+/* ── Main Container ── */
+.daftar-main {
+    flex: 1;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 20px 60px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Page Heading ── */
+.daftar-heading-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+}
+
+.daftar-heading {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #0c233e;
+    line-height: 1.25;
+}
+
+/* ── Card List ── */
+.daftar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.daftar-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: 0 2px 12px rgba(37, 115, 147, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.daftar-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, #4caac4 0%, #257393 100%);
+    border-radius: 18px 0 0 18px;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.daftar-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(37, 115, 147, 0.18);
+}
+
+.daftar-card:hover::before {
+    opacity: 1;
+}
+
+.daftar-card-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.daftar-card-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0c233e;
+    margin-bottom: 4px;
+}
+
+.daftar-card-date {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #4a6a7c;
+}
+
+.daftar-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* ── Badge Selesai ── */
+.daftar-badge-selesai {
+    background: #4caf82;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.daftar-badge-proses {
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+/* ── Arrow Icon ── */
+.daftar-arrow {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #257393;
+    letter-spacing: -0.05em;
+    opacity: 0.7;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.daftar-card:hover .daftar-arrow {
+    opacity: 1;
+    transform: translateX(3px);
+}
+
+/* ── Empty State ── */
+.daftar-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #4a6a7c;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+    .daftar-main {
+        padding: 28px 16px 48px;
+    }
+
+    .daftar-heading {
+        font-size: 1.25rem;
+    }
+
+    .daftar-card {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .daftar-heading {
+        font-size: 1.15rem;
+    }
+
+    .daftar-card-title {
+        font-size: 0.95rem;
+    }
+
+    .daftar-card-date {
+        font-size: 0.8rem;
+    }
+}

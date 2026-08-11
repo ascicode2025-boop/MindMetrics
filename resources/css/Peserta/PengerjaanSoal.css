@@ -1,0 +1,651 @@
+/* ============================================================
+   PengerjaanSoal.css — Tampilan Tes DISC Sesuai Desain Referensi
+   ============================================================ */
+
+/* Font Imports */
+@import url('https://fonts.googleapis.com/css2?family=Georama:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Local Font Face: Geom */
+@font-face {
+    font-family: 'Geom';
+    src: url('/Assets/fonts/Geom-Regular.ttf') format('truetype'),
+         url('/Assets/fonts/Geom-Bold.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Base Page Shell */
+.soal-page {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #c7f7ef 0%, #d8faf3 100%);
+    font-family: 'Geom', 'Georama', 'Plus Jakarta Sans', sans-serif;
+    color: #0c233e;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Background Ambient Glow & Stars */
+.soal-bg-glow {
+    position: fixed;
+    top: -100px;
+    right: -100px;
+    width: 550px;
+    height: 550px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(199, 247, 239, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(6deg);
+    }
+}
+
+.soal-star-wrapper {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(1.5px);
+}
+
+.star-anim-1 {
+    animation: starFloat 4s ease-in-out infinite;
+}
+
+.star-anim-2 {
+    animation: starFloat 5s ease-in-out infinite 1s;
+}
+
+.star-anim-3 {
+    animation: starFloat 3.5s ease-in-out infinite 0.5s;
+}
+
+/* ── Top Logo Container (No Navbar) ── */
+.soal-top-logo-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 28px;
+    padding-bottom: 12px;
+}
+
+.soal-top-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    user-select: none;
+}
+
+.soal-top-logo:hover {
+    transform: scale(1.04);
+}
+
+.soal-logo-img {
+    height: 75px;
+    width: auto;
+    object-fit: contain;
+}
+
+.soal-logo-text {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #0c233e;
+    letter-spacing: -0.01em;
+}
+
+/* ── Main Layout Wrapper ── */
+.soal-main-wrapper {
+    position: relative;
+    z-index: 5;
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 24px 60px;
+    box-sizing: border-box;
+    flex: 1;
+}
+
+/* ── Header Section (Title, Subtitle, Progress, Instruction Badge) ── */
+.soal-header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 6;
+    gap: 16px;
+}
+
+.soal-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.soal-title {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    color: #0c233e;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.soal-subtitle {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0c233e;
+    margin-bottom: 10px;
+}
+
+.soal-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.soal-progress-track {
+    width: 220px;
+    height: 26px;
+    background: #ffffff;
+    border: 1.5px solid #257393;
+    border-radius: 999px;
+    padding: 2px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.soal-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caac4 0%, #3a8da3 50%, #257393 100%);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.soal-progress-percent {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    color: #257393;
+}
+
+/* Instruction Badge Floating Top Right */
+.soal-instruction-badge {
+    background: #3ca2b9;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 12px 12px 0 0;
+    max-width: 390px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.02);
+    box-sizing: border-box;
+    margin-bottom: -1px;
+}
+
+.soal-instruction-line {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+}
+
+.soal-instruction-line strong {
+    font-weight: 800;
+}
+
+/* ── Main White Question Card ── */
+.soal-main-card {
+    background: #ffffff;
+    border-radius: 20px 0 20px 20px;
+    box-shadow: 0 10px 40px rgba(12, 35, 62, 0.06);
+    padding: 32px 36px 28px;
+    position: relative;
+    z-index: 5;
+    box-sizing: border-box;
+}
+
+/* Column Headers */
+.soal-card-table-header {
+    display: grid;
+    grid-template-columns: 1fr 150px 150px;
+    align-items: flex-end;
+    padding-bottom: 12px;
+}
+
+.soal-col-pernyataan-title {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0c233e;
+}
+
+.soal-col-opt-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.soal-opt-title {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0c233e;
+    line-height: 1.1;
+}
+
+.soal-opt-subtitle {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0c233e;
+}
+
+.soal-table-divider {
+    height: 1.5px;
+    background: #dce8ee;
+    margin-bottom: 18px;
+}
+
+/* Table Rows */
+.soal-card-table-body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-bottom: 32px;
+}
+
+.soal-table-row {
+    display: grid;
+    grid-template-columns: 1fr 150px 150px;
+    align-items: center;
+    padding: 4px 0;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+}
+
+.soal-table-row:hover {
+    background: rgba(240, 247, 249, 0.4);
+}
+
+.soal-statement-text {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f2742;
+    line-height: 1.45;
+    padding-right: 24px;
+}
+
+/* Radio Circles */
+.soal-radio-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.soal-radio-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #257393;
+    background: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease;
+    outline: none;
+}
+
+.soal-radio-circle:hover {
+    transform: scale(1.1);
+    border-color: #1a5b76;
+}
+
+.soal-radio-circle.active-most,
+.soal-radio-circle.active-least {
+    border-color: #257393;
+    background: #ffffff;
+}
+
+.soal-radio-inner-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #257393;
+    animation: radioPop 0.18s ease-out;
+}
+
+@keyframes radioPop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* ── Card Footer & Button ── */
+.soal-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+}
+
+.soal-footer-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.soal-btn-prev {
+    background: transparent;
+    border: 1.5px solid #257393;
+    color: #257393;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.soal-btn-prev:hover {
+    background: #eaf8f6;
+    transform: translateX(-2px);
+}
+
+.soal-btn-grid-toggle {
+    background: #f0f7f9;
+    border: 1px solid #d5e4ec;
+    color: #183458;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.soal-btn-grid-toggle:hover {
+    background: #e2eff4;
+}
+
+.soal-btn-next {
+    background: linear-gradient(135deg, #4caac4 0%, #3a8da3 50%, #257393 100%);
+    color: #ffffff;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 11px 26px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 115, 147, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.soal-btn-next:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(37, 115, 147, 0.45);
+}
+
+.soal-btn-next:active {
+    transform: scale(0.98);
+}
+
+/* ── Modal & Drawer Overlay ── */
+.soal-modal-overlay,
+.soal-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 35, 62, 0.45);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+    animation: soalFadeIn 0.2s ease;
+}
+
+@keyframes soalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.soal-modal-card {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 16px 40px rgba(12, 35, 62, 0.2);
+    animation: soalModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 0;
+    border: none;
+}
+
+@keyframes soalModalPop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.soal-modal-top-bar {
+    background: #468c98;
+    color: #ffffff;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 12px 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.soal-modal-body-wrapper {
+    padding: 32px 28px 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.soal-modal-question-text {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 18.5px;
+    font-weight: 700;
+    color: #112a46;
+    line-height: 1.4;
+    margin: 0 0 28px 0;
+    text-align: center;
+}
+
+.soal-modal-actions {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    width: 100%;
+}
+
+.soal-modal-btn-batal {
+    background: #cbd5e1;
+    color: #0c233e;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 10px 32px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.soal-modal-btn-batal:hover {
+    background: #b8c7d9;
+    transform: translateY(-1px);
+}
+
+.soal-modal-btn-yakin {
+    background: linear-gradient(180deg, #183458 0%, #6EBFCC 100%);
+    color: #ffffff;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 10px 32px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 14px rgba(24, 52, 88, 0.35);
+}
+
+.soal-modal-btn-yakin:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 18px rgba(27, 84, 110, 0.45);
+}
+
+/* Question Grid Drawer */
+.soal-drawer-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.soal-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.soal-drawer-header h3 {
+    margin: 0;
+    font-family: 'Geom', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.soal-drawer-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #777;
+}
+
+.soal-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+
+.soal-drawer-num-btn {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    font-family: 'Geom', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1.5px solid #dde7ec;
+    background: #f4f8fa;
+    color: #6e8a98;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.soal-drawer-num-btn.done {
+    background: #d5faf3;
+    border-color: #9ee2ee;
+    color: #257393;
+}
+
+.soal-drawer-num-btn.current {
+    background: #257393;
+    border-color: #257393;
+    color: #ffffff;
+}
+
+/* ── Responsiveness ── */
+@media (max-width: 768px) {
+    .soal-header-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .soal-instruction-badge {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 12px;
+    }
+
+    .soal-main-card {
+        border-radius: 20px;
+        padding: 24px 18px;
+    }
+
+    .soal-card-table-header,
+    .soal-table-row {
+        grid-template-columns: 1fr 64px 64px;
+    }
+
+    .soal-statement-text {
+        font-size: 13.5px;
+        padding-right: 10px;
+    }
+
+    .soal-opt-title {
+        font-size: 12px;
+    }
+
+    .soal-opt-subtitle {
+        font-size: 10.5px;
+    }
+
+    .soal-radio-circle {
+        width: 24px;
+        height: 24px;
+    }
+
+    .soal-radio-inner-dot {
+        width: 14px;
+        height: 14px;
+    }
+
+    .soal-progress-track {
+        width: 160px;
+    }
+
+    .soal-title {
+        font-size: 22px;
+    }
+
+    .soal-subtitle {
+        font-size: 16px;
+    }
+}

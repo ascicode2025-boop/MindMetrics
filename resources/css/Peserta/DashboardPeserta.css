@@ -1,0 +1,583 @@
+/* Font Face: Geom */
+@font-face {
+    font-family: 'Geom';
+    src: url('/Assets/fonts/Geom-Regular.ttf') format('truetype'),
+         url('/Assets/fonts/Geom-Bold.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --color-text-main: rgba(13, 35, 63, 1);
+    --color-text-sub: rgba(24, 52, 88, 0.85);
+    --color-accent-teal: #257393;
+    --color-btn-gradient: linear-gradient(135deg, #4caac4 0%, #3a8da3 50%, #2c6c7e 100%);
+}
+
+/* Base Wrapper & Page Animation */
+.peserta-dashboard-page {
+    font-family: 'Montserrat', sans-serif;
+    color: var(--color-text-main);
+    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(6deg);
+    }
+}
+
+@keyframes arrowPulseRight {
+    0%, 100% {
+        transform: translateX(0);
+        opacity: 0.85;
+    }
+    50% {
+        transform: translateX(7px);
+        opacity: 1;
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+    }
+}
+
+.star-anim-1 {
+    animation: starFloat 4s ease-in-out infinite;
+}
+
+.star-anim-2 {
+    animation: starFloat 5s ease-in-out infinite 1s;
+}
+
+.star-anim-3 {
+    animation: starFloat 3.5s ease-in-out infinite 0.5s;
+}
+
+.peserta-arrow-anim {
+    animation: arrowPulseRight 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.peserta-arrow-anim-delay {
+    animation: arrowPulseRight 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite 0.3s;
+}
+
+/* Main Container & Section Entrance Stagger */
+.peserta-main-container {
+    animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Headers & Titles - rgba(13, 35, 63, 1) */
+.peserta-heading-primary {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: rgba(13, 35, 63, 1);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.peserta-heading-subtitle {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-sub);
+}
+
+/* Hero Cards (Kenali Dirimu & Progresmu) */
+.peserta-hero-card {
+    background-color: #ffffff;
+    border: 3px solid #b3ebe5;
+    border-radius: 24px;
+    box-shadow: 0 6px 20px rgba(40, 115, 135, 0.08);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.peserta-hero-card:hover {
+    box-shadow: 0 10px 28px rgba(40, 115, 135, 0.15);
+}
+
+/* Headers & Titles - rgba(13, 35, 63, 1) */
+.peserta-heading-primary {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.peserta-heading-subtitle {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-sub);
+}
+
+.peserta-card-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+    line-height: 1.3;
+}
+
+.peserta-section-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+}
+
+.peserta-card-desc {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(13, 35, 63, 0.9);
+    line-height: 1.45;
+}
+
+/* Action Button */
+.peserta-btn-test {
+    background: linear-gradient(180deg, #5ec3d4 0%, #3a7d8e 100%);
+    color: #ffffff;
+    padding: 0.65rem 1.85rem;
+    border-radius: 9999px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    border: none;
+    box-shadow: 0 6px 14px rgba(40, 110, 125, 0.38);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    display: inline-block;
+}
+
+.peserta-btn-test:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(40, 110, 125, 0.5);
+}
+
+.peserta-btn-test:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Stat & Numbers - rgba(13, 35, 63, 1) */
+.peserta-stat-num {
+    font-size: 2.75rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+    letter-spacing: -0.02em;
+}
+
+.peserta-stat-unit {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+}
+
+.peserta-stat-badge {
+    background-color: #d1d6db;
+    color: #636e7a;
+    padding: 0.6rem 1rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.8125rem;
+}
+
+/* DISC Cards */
+.peserta-disc-card {
+    background-color: rgba(179, 236, 240, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 1rem;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.peserta-disc-card:hover {
+    transform: translateY(-3px);
+    background-color: rgba(166, 232, 238, 0.95);
+    box-shadow: 0 6px 16px rgba(37, 115, 147, 0.12);
+}
+
+.peserta-disc-badge {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: rgba(37, 115, 147, 1);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37, 115, 147, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.peserta-disc-card:hover .peserta-disc-badge {
+    transform: scale(1.08);
+}
+
+.peserta-disc-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgba(13, 35, 63, 1);
+    line-height: 1.25;
+}
+
+.peserta-disc-subtitle {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(20, 60, 90, 0.9);
+    line-height: 1.25;
+}
+
+.peserta-disc-detail {
+    font-size: 0.725rem;
+    font-weight: 500;
+    color: rgba(24, 52, 88, 0.8);
+    line-height: 1.25;
+    margin-top: 0.125rem;
+}
+
+/* Teal Step Banner */
+.peserta-step-banner {
+    background: linear-gradient(135deg, #5ea5b6 0%, #529aa8 50%, #458b99 100%);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(69, 139, 153, 0.25);
+}
+
+.peserta-step-pill {
+    background-color: #e6f8f6;
+    color: rgba(13, 35, 63, 1);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.peserta-step-box {
+    background-color: #ffffff;
+    border-radius: 1rem;
+    padding: 1.1rem 1rem;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.25s ease;
+}
+
+.peserta-step-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.peserta-step-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+    line-height: 1;
+    display: block;
+}
+
+.peserta-step-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: rgba(13, 35, 63, 1);
+    margin-top: 0.25rem;
+}
+
+.peserta-step-desc {
+    font-size: 0.725rem;
+    font-weight: 500;
+    color: rgba(24, 52, 88, 0.8);
+    margin-top: 0.25rem;
+    line-height: 1.3;
+}
+
+/* Benefit Cards */
+.peserta-benefit-card {
+    background-color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 1rem;
+    padding: 1.15rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+    transition: all 0.25s ease;
+}
+
+.peserta-benefit-card:hover {
+    transform: translateY(-3px);
+    background-color: #ffffff;
+    box-shadow: 0 8px 20px rgba(44, 108, 126, 0.12);
+}
+
+.peserta-benefit-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: rgba(13, 35, 63, 1);
+}
+
+.peserta-benefit-desc {
+    font-size: 0.775rem;
+    font-weight: 500;
+    color: rgba(24, 52, 88, 0.8);
+    margin-top: 0.5rem;
+    line-height: 1.45;
+}
+
+/* ========================================
+   Instruction Modal Styles
+   ======================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(13, 35, 63, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.instruction-modal-card {
+    background-color: #ffffff;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(13, 35, 63, 0.25);
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.instruction-header-bar {
+    background-color: #4b8d9c;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 0.8125rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0.75rem 1rem;
+}
+
+.instruction-modal-body {
+    padding: 1.75rem 1.5rem 1.5rem;
+    color: rgba(13, 35, 63, 1);
+}
+
+.instruction-modal-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: rgba(13, 35, 63, 1);
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.instruction-bullet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: rgba(13, 35, 63, 0.9);
+}
+
+.instruction-note {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-style: italic;
+    color: rgba(13, 35, 63, 1);
+    text-align: center;
+    margin: 1.25rem 0;
+}
+
+.instruction-checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.instruction-checkbox {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid #257393;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.instruction-checkbox.checked {
+    background-color: #257393;
+    border-color: #257393;
+}
+
+.instruction-checkbox-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: rgba(13, 35, 63, 1);
+}
+
+.instruction-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.btn-cancel-modal {
+    background-color: #d1d6db;
+    color: rgba(13, 35, 63, 1);
+    font-weight: 800;
+    font-size: 0.875rem;
+    padding: 0.6rem 1.85rem;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.btn-cancel-modal:hover {
+    background-color: #c0c6cc;
+}
+
+.btn-start-modal {
+    background: linear-gradient(180deg, #5ec3d4 0%, #3a7d8e 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.875rem;
+    padding: 0.6rem 2.15rem;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 14px rgba(40, 110, 125, 0.38);
+}
+
+.btn-start-modal:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(40, 110, 125, 0.5);
+}
+
+.btn-start-modal:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   Responsive Modes for Peserta Dashboard
+   ======================================== */
+
+@media (max-width: 900px) {
+    .peserta-heading-primary {
+        font-size: 1.4rem;
+    }
+
+    .peserta-stat-num {
+        font-size: 2.2rem;
+    }
+
+    .peserta-hero-card {
+        padding: 1.25rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .peserta-heading-primary {
+        font-size: 1.25rem;
+    }
+
+    .peserta-card-title {
+        font-size: 1.1rem;
+    }
+
+    .peserta-section-title {
+        font-size: 1.1rem;
+    }
+
+    .peserta-stat-num {
+        font-size: 1.85rem;
+    }
+
+    .peserta-stat-unit {
+        font-size: 1rem;
+    }
+
+    .peserta-step-banner {
+        padding: 1.15rem;
+    }
+
+    .instruction-modal-card {
+        max-width: 92%;
+        border-radius: 20px;
+    }
+
+    .instruction-modal-body {
+        padding: 1.25rem 1rem 1.15rem;
+    }
+
+    .instruction-modal-title {
+        font-size: 1.15rem;
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .peserta-heading-primary {
+        font-size: 1.15rem;
+    }
+
+    .peserta-btn-test {
+        padding: 0.55rem 1.4rem;
+        font-size: 0.8rem;
+        width: 100%;
+        text-align: center;
+    }
+
+    .instruction-modal-actions {
+        flex-direction: row;
+        gap: 0.5rem;
+    }
+
+    .btn-cancel-modal,
+    .btn-start-modal {
+        padding: 0.55rem 1.1rem;
+        font-size: 0.8rem;
+        flex: 1;
+    }
+}

@@ -7,13 +7,21 @@ import Register       from './Pages/Register';
 import VerifyOtp      from './Pages/VerifyOtp';
 import ForgotPassword from './Pages/ForgotPassword';
 import ResetPassword  from './Pages/ResetPassword';
-import PesertaDashboard from './Pages/PesertaDashboard';
-import AdminDashboard   from './Pages/AdminDashboard';
+import PesertaDashboard from './Pages/Peserta/PesertaDashboard';
+import AdminDashboard   from './Pages/Admin/AdminDashboard';
+import DaftarPeserta    from './Pages/Admin/DaftarPeserta';
+import AdminHasilPdf    from './Pages/Admin/AdminHasilPdf';
+import PengerjaanSoal   from './Pages/Peserta/PengerjaanSoal';
+import HasilTest       from './Pages/Peserta/HasilTest';
+import HasilPdf        from './Pages/Peserta/HasilPdf';
+import DaftarHasil     from './Pages/Peserta/DaftarHasil';
+import ProfilPeserta   from './Pages/Peserta/ProfilPeserta';
+import Pdf             from './Component/Peserta/Pdf';
 import { auth } from './services/api';
 
 // Daftar route yang butuh auth
-const PROTECTED_PESERTA = ['/peserta/dashboard'];
-const PROTECTED_ADMIN   = ['/admin/dashboard'];
+const PROTECTED_PESERTA = ['/peserta/dashboard', '/peserta/tes', '/peserta/hasil-tes', '/peserta/hasil-pdf', '/peserta/daftar-hasil', '/peserta/profil'];
+const PROTECTED_ADMIN   = ['/admin/dashboard', '/admin/peserta', '/admin/hasil-pdf'];
 // Route yang tidak boleh diakses saat sudah login
 const GUEST_ONLY = ['/login', '/register'];
 
@@ -56,10 +64,20 @@ function App() {
     // ─── Guard: sudah login → jangan tampilkan login/register/landing ─────────
     if (isAuthenticated && (GUEST_ONLY.includes(currentPath) || currentPath === '/')) {
         if (user?.role === 'admin') {
-            if (currentPath !== '/admin/dashboard') window.history.replaceState({}, '', '/admin/dashboard');
+            if (!PROTECTED_ADMIN.includes(currentPath)) {
+                window.history.replaceState({}, '', '/admin/dashboard');
+            }
+            if (currentPath === '/admin/peserta') return <DaftarPeserta onNavigate={onNavigate} />;
+            if (currentPath === '/admin/hasil-pdf') return <AdminHasilPdf pageData={pageData} onNavigate={onNavigate} />;
             return <AdminDashboard onNavigate={onNavigate} />;
         } else {
-            if (currentPath !== '/peserta/dashboard') window.history.replaceState({}, '', '/peserta/dashboard');
+            if (!PROTECTED_PESERTA.includes(currentPath)) {
+                window.history.replaceState({}, '', '/peserta/dashboard');
+            }
+            if (currentPath === '/peserta/tes') return <PengerjaanSoal onNavigate={onNavigate} />;
+            if (currentPath === '/peserta/hasil-tes') return <HasilTest onNavigate={onNavigate} />;
+            if (currentPath === '/peserta/hasil-pdf') return <HasilPdf onNavigate={onNavigate} />;
+            if (currentPath === '/peserta/profil') return <ProfilPeserta onNavigate={onNavigate} />;
             return <PesertaDashboard onNavigate={onNavigate} />;
         }
     }
@@ -78,8 +96,24 @@ function App() {
             return <ResetPassword pageData={pageData} onNavigate={onNavigate} />;
         case '/peserta/dashboard':
             return <PesertaDashboard onNavigate={onNavigate} />;
+        case '/peserta/tes':
+            return <PengerjaanSoal onNavigate={onNavigate} />;
+        case '/peserta/hasil-tes':
+            return <HasilTest onNavigate={onNavigate} />;
+        case '/peserta/daftar-hasil':
+            return <DaftarHasil onNavigate={onNavigate} />;
+        case '/peserta/hasil-pdf':
+            return <HasilPdf onNavigate={onNavigate} />;
+        case '/peserta/profil':
+            return <ProfilPeserta onNavigate={onNavigate} />;
+        case '/peserta/pdf':
+            return <Pdf />;
         case '/admin/dashboard':
             return <AdminDashboard onNavigate={onNavigate} />;
+        case '/admin/peserta':
+            return <DaftarPeserta onNavigate={onNavigate} />;
+        case '/admin/hasil-pdf':
+            return <AdminHasilPdf pageData={pageData} onNavigate={onNavigate} />;
         default:
             return <LandingPage />;
     }

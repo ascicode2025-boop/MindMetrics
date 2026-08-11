@@ -6,37 +6,34 @@
     width: auto;
     margin-left: -1.5rem;
     margin-right: -1.5rem;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     background-color: #ffffff;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
     text-align: center;
     position: relative;
     z-index: 20;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-bottom: none;
-    backdrop-filter: blur(50px);
+    border: none;
+    border-radius: 0;
+    backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 -8px 20px rgba(41, 121, 141, 0.45);
 }
 
 @media (min-width: 768px) {
     .footer-container {
-        margin-left: -2.5rem;
-        margin-right: -2.5rem;
-        border-top-left-radius: 24px;
-        border-top-right-radius: 24px;
+        margin-left: -2rem;
+        margin-right: -2rem;
+        border-radius: 0;
+        box-shadow: 0 -10px 24px rgba(41, 121, 141, 0.45);
     }
 }
 
 .footer-copyright-text {
     font-family: 'Montserrat', sans-serif;
-    font-weight: 400;
-    font-size: 19px;
-    line-height: 150%;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 140%;
     letter-spacing: 0%;
     color: #24547D;
 }
@@ -44,8 +41,8 @@
 .footer-brand-text {
     font-family: 'Montserrat', sans-serif;
     font-weight: 700;
-    font-size: 19px;
-    line-height: 150%;
+    font-size: 13px;
+    line-height: 140%;
     letter-spacing: 0%;
     color: #24547D;
 }

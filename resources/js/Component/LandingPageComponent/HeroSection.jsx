@@ -12,7 +12,7 @@ function StarShape() {
 
 export default function HeroSection() {
     return (
-        <section className="relative w-full overflow-hidden flex flex-col" style={{ minHeight: '420px' }}>
+        <section className="relative w-full overflow-hidden flex flex-col min-h-[300px] md:min-h-[340px]">
             {/* Background Ellipses */}
             <div className="hero-bg-container">
                 <div className="hero-ellipse-1"></div>
@@ -22,10 +22,10 @@ export default function HeroSection() {
 
             {/* Decorative Star Clusters */}
             <div className="hero-bg-container">
-                <div className="star-yellow"><StarShape /></div>
-                <div className="star-green"><StarShape /></div>
-                <div className="star-blue"><StarShape /></div>
-                <div className="star-red"><StarShape /></div>
+                <div className="star-yellow animate-float"><StarShape /></div>
+                <div className="star-green animate-float" style={{ animationDelay: '1s' }}><StarShape /></div>
+                <div className="star-blue animate-float" style={{ animationDelay: '2s' }}><StarShape /></div>
+                <div className="star-red animate-float" style={{ animationDelay: '1.5s' }}><StarShape /></div>
             </div>
 
             {/* Navbar Header */}
@@ -34,8 +34,8 @@ export default function HeroSection() {
             </div>
 
             {/* Hero Main Content */}
-            <div className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-8 md:px-16 flex flex-col justify-start pt-10 md:pt-16">
-                <div className="max-w-3xl space-y-6">
+            <div className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-6 md:px-10 flex flex-col justify-start pt-4 md:pt-6 pb-6">
+                <div className="max-w-2xl space-y-4">
                     {/* Main Title */}
                     <h1 className="hero-title">
                         TEMUKAN KEPRIBADIAN<br />
@@ -43,10 +43,10 @@ export default function HeroSection() {
                     </h1>
 
                     {/* CTA Registration Button */}
-                    <div>
+                    <div className="pt-1">
                         <a
                             href="/register"
-                            className="hero-btn-register inline-block bg-gradient-to-r from-[#caeff8] via-[#aae4f4] to-[#78d5eb] text-[#09293e] px-8 py-3.5 rounded-full shadow-[0_6px_20px_rgba(40,140,175,0.4)] hover:shadow-[0_8px_25px_rgba(40,140,175,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 border border-white/40"
+                            className="hero-btn-register inline-block bg-gradient-to-r from-[#caeff8] via-[#aae4f4] to-[#78d5eb] text-[#09293e] px-6 py-2.5 md:px-7 md:py-3 rounded-full shadow-[0_4px_16px_rgba(40,140,175,0.35)] hover:shadow-[0_6px_22px_rgba(40,140,175,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 border border-white/40 font-bold"
                         >
                             Registrasi Disini!
                         </a>

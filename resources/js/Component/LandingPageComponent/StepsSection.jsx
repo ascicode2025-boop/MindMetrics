@@ -38,50 +38,66 @@ function RightArrowIcon() {
     );
 }
 
+function DownArrowIcon() {
+    return (
+        <svg className="w-5 h-5 text-[#3990B3] block md:hidden shrink-0 my-0.5 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+    );
+}
+
 export default function StepsSection() {
     return (
-        <section id="alur" className="w-full steps-card-bg rounded-[28px] md:rounded-[36px] p-6 md:p-10 my-8 shadow-sm border border-[#C5F3EF]">
+        <section id="alur" className="w-full steps-card-bg rounded-[22px] md:rounded-[30px] p-5 md:p-7 my-6 shadow-sm border border-[#C5F3EF]">
             {/* Heading */}
-            <h2 className="section-title-disc text-center mb-8">
-                Ketahui Dirimu dengan 3 langkah sederhana:
+            <h2 className="section-title-disc text-center mb-6">
+                Ketahui Dirimu dengan 3 Langkah Sederhana:
             </h2>
 
             {/* Steps Container */}
-            <div className="flex flex-col md:flex-row items-center justify-center gap-5 md:gap-8 max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-4 md:gap-6 max-w-3xl mx-auto">
                 {/* Step 1 */}
-                <div className="flex flex-col w-full max-w-[180px] transition-transform hover:-translate-y-1 drop-shadow-sm">
-                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-6 pb-4 px-5 flex justify-center items-center">
-                        <UserPlusIcon />
+                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
+                        <div className="group-hover:scale-110 transition-transform duration-200">
+                            <UserPlusIcon />
+                        </div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-2xl p-4 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
                         <h3 className="step-card-title">Registrasi</h3>
                         <p className="text-[10px] text-white/90 font-medium mt-0.5">Buat Akunmu</p>
                     </div>
                 </div>
 
                 <RightArrowIcon />
+                <DownArrowIcon />
 
                 {/* Step 2 */}
-                <div className="flex flex-col w-full max-w-[180px] transition-transform hover:-translate-y-1 drop-shadow-sm">
-                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-6 pb-4 px-5 flex justify-center items-center">
-                        <ClipboardCheckIcon />
+                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
+                        <div className="group-hover:scale-110 transition-transform duration-200">
+                            <ClipboardCheckIcon />
+                        </div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-2xl p-4 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
                         <h3 className="step-card-title">Lakukan Tes</h3>
                         <p className="text-[10px] text-white/90 font-medium mt-0.5">Jawab 24 Soal</p>
                     </div>
                 </div>
 
                 <RightArrowIcon />
+                <DownArrowIcon />
 
                 {/* Step 3 */}
-                <div className="flex flex-col w-full max-w-[180px] transition-transform hover:-translate-y-1 drop-shadow-sm">
-                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-6 pb-4 px-5 flex justify-center items-center">
-                        <ProfileTargetIcon />
+                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                    <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
+                        <div className="group-hover:scale-110 transition-transform duration-200">
+                            <ProfileTargetIcon />
+                        </div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-2xl p-4 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
                         <h3 className="step-card-title">Temukan</h3>
-                        <p className="text-[10px] text-white/90 font-medium mt-0.5">Dapatkan Profil Kepribadianmu</p>
+                        <p className="text-[10px] text-white/90 font-medium mt-0.5">Profil Kepribadianmu</p>
                     </div>
                 </div>
             </div>

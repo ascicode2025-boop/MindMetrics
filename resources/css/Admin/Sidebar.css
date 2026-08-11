@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Admin Sidebar & Layout Styles
+   Design: Mind Metrics Admin Sidebar
+   ========================================================================== */
+
+:root {
+    --admin-bg-gradient: linear-gradient(135deg, #e6faf5 0%, #e0f7f3 100%);
+    --admin-bg: #e6faf5;
+    --sidebar-bg: #ffffff;
+    --sidebar-border-radius: 28px;
+    --sidebar-width: 250px;
+    --sidebar-text-dark: #0f172a;
+    --sidebar-text-muted: #94a3b8;
+    --sidebar-active-bg: #d2f0f7;
+    --sidebar-active-text: #132d46;
+    --sidebar-hover-bg: #f1f7f9;
+    --sidebar-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.02);
+}
+
+/* Page wrapper for Admin layout */
+.admin-layout-container {
+    min-height: 100vh;
+    background: #e6f9f5;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    font-family: 'Montserrat', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    position: relative;
+}
+
+/* Main Body holding Sidebar & Content */
+.admin-layout-body {
+    display: flex;
+    flex: 1;
+    padding: 20px;
+    gap: 24px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* Base Sidebar Card Styling (Matching Design Screenshot) */
+.admin-sidebar-card {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    background-color: var(--sidebar-bg);
+    border-radius: var(--sidebar-border-radius);
+    padding: 32px 18px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--sidebar-shadow);
+    height: calc(100vh - 40px);
+    position: sticky;
+    top: 20px;
+    box-sizing: border-box;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    z-index: 100;
+}
+
+/* Mobile Close Button */
+.admin-sidebar-close-btn {
+    display: none;
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-sidebar-close-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* Logo & Brand Header */
+.admin-sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 36px;
+    padding: 0 8px;
+}
+
+.admin-sidebar-logo-img {
+    width: 80px;
+    height: auto;
+    max-height: 80px;
+    object-fit: contain;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.05));
+    transition: transform 0.3s ease;
+}
+
+.admin-sidebar-brand:hover .admin-sidebar-logo-img {
+    transform: scale(1.05);
+}
+
+.admin-sidebar-logo-text {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--sidebar-text-dark);
+    margin: 0;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+}
+
+/* Navigation Section */
+.admin-sidebar-nav-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.admin-sidebar-section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sidebar-text-muted);
+    padding-left: 16px;
+    margin-bottom: 16px;
+    letter-spacing: 0.1px;
+}
+
+.admin-sidebar-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Menu Items Styling */
+.admin-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    width: 100%;
+    border-radius: 50px;
+    border: none;
+    background: transparent;
+    color: var(--sidebar-text-dark);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+.admin-sidebar-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    transition: transform 0.2s ease;
+}
+
+.admin-sidebar-item-text {
+    flex: 1;
+}
+
+/* Hover State */
+.admin-sidebar-item:hover {
+    background-color: var(--sidebar-hover-bg);
+    transform: translateX(3px);
+}
+
+/* Active State (Soft cyan pill matching design screenshot) */
+.admin-sidebar-item.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    box-shadow: 0 2px 10px rgba(18, 172, 203, 0.08);
+}
+
+.admin-sidebar-item.active .admin-sidebar-icon-wrapper {
+    color: var(--sidebar-active-text);
+}
+
+.admin-sidebar-item.active:hover {
+    transform: none;
+}
+
+/* Footer Section / Logout */
+.admin-sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.admin-sidebar-item.logout-item {
+    color: var(--sidebar-text-dark);
+}
+
+.admin-sidebar-item.logout-item:hover {
+    background-color: #fff1f2;
+    color: #e11d48;
+}
+
+/* Mobile Overlay Backdrop */
+.admin-sidebar-overlay {
+    display: none;
+}
+
+/* Mobile Top Bar Container */
+.admin-mobile-topbar {
+    display: none;
+}
+
+/* Content wrapper next to sidebar */
+.admin-main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Full-width Footer at the bottom of Admin Layout */
+.admin-layout-container .footer-container {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: auto !important;
+    border-radius: 0 !important;
+    background-color: #ffffff;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    text-align: center;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04) !important;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 10;
+}
+
+/* ==========================================================================
+   Responsive Modes
+   ========================================================================== */
+
+/* Tablet & Mobile Screens (< 992px) */
+@media (max-width: 991.98px) {
+    .admin-layout-container {
+        padding: 0;
+        flex-direction: column;
+        gap: 0;
+        min-height: 100vh;
+    }
+
+    .admin-layout-body {
+        padding: 16px;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .admin-mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        position: sticky;
+        top: 0;
+        z-index: 90;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .admin-mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .admin-mobile-logo {
+        width: 48px;
+        height: auto;
+    }
+
+    .admin-mobile-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .admin-mobile-hamburger {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+
+    .admin-mobile-hamburger:hover {
+        background: #e2e8f0;
+    }
+
+    .admin-sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        z-index: 998;
+        animation: fadeInOverlay 0.25s ease forwards;
+    }
+
+    .admin-sidebar-card {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0 28px 28px 0;
+        z-index: 999;
+        transform: translateX(-100%);
+        box-shadow: 12px 0 35px rgba(0, 0, 0, 0.15);
+        overflow-y: auto;
+        padding-top: 24px;
+    }
+
+    .admin-sidebar-card.mobile-open {
+        transform: translateX(0);
+    }
+
+    .admin-sidebar-close-btn {
+        display: flex;
+    }
+
+    .admin-main-content {
+        padding: 0;
+    }
+
+    .admin-layout-container .footer-container {
+        margin-top: auto !important;
+    }
+}
+
+@keyframes fadeInOverlay {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

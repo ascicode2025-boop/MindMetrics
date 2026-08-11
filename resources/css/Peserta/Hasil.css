@@ -1,0 +1,567 @@
+/* ============================================================
+   Hasil.css — Styling Premium Halaman Hasil Tes DISC (Refined)
+   ============================================================ */
+
+/* Font Imports */
+@import url('https://fonts.googleapis.com/css2?family=Georama:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+    font-family: 'Geom';
+    src: url('/Assets/fonts/Geom-Regular.ttf') format('truetype'),
+         url('/Assets/fonts/Geom-Bold.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+.hasil-page {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, #c7f7ef 0%, #d8faf3 100%);
+    font-family: 'Geom', 'Georama', 'Plus Jakarta Sans', sans-serif;
+    color: #183458;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Seamless Navbar Integration */
+.hasil-page .peserta-navbar-container {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Background Ambient Glow & Stars */
+.hasil-bg-glow {
+    position: fixed;
+    top: -100px;
+    right: -100px;
+    width: 550px;
+    height: 550px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(199, 247, 239, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hasil-star-wrapper {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(1.5px);
+}
+
+@keyframes starFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(6deg);
+    }
+}
+
+.star-anim-1 { animation: starFloat 4s ease-in-out infinite; }
+.star-anim-2 { animation: starFloat 5s ease-in-out infinite 1s; }
+.star-anim-3 { animation: starFloat 3.5s ease-in-out infinite 0.5s; }
+
+/* Main Wrapper */
+.hasil-main-container {
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 24px 60px;
+    position: relative;
+    z-index: 5;
+    box-sizing: border-box;
+    flex: 1;
+}
+
+/* Hero Section */
+.hasil-hero-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.hasil-hero-title {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #183458;
+    letter-spacing: -0.01em;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+/* Result Box Badge */
+.hasil-result-card {
+    background: #ffffff;
+    border-left: 6px solid #183458;
+    border-right: 6px solid #183458;
+    border-top: none;
+    border-bottom: none;
+    border-radius: 20px;
+    padding: 24px 36px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 8px 24px rgba(24, 52, 88, 0.08);
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+
+.hasil-result-subtitle {
+    font-family: 'Geom', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #183458;
+    margin-bottom: 12px;
+}
+
+.hasil-result-main-trait {
+    font-family: 'Geom', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #257393;
+    margin-bottom: 4px;
+    letter-spacing: 0.01em;
+}
+
+.hasil-result-tagline {
+    font-family: 'Geom', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    font-style: italic;
+    color: #257393;
+}
+
+.hasil-hero-description {
+    font-family: 'Geom', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #183458;
+    max-width: 580px;
+    line-height: 1.45;
+    margin: 0 auto;
+}
+
+/* Grid Layouts */
+.hasil-two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px;
+    margin-bottom: 36px;
+    align-items: stretch;
+}
+
+/* White Base Cards */
+.hasil-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px 26px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+/* Card Titles */
+.hasil-card-title {
+    font-family: 'Geom', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #183458;
+    margin: 0 0 14px 0;
+}
+
+/* Pie Chart Card */
+.hasil-chart-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.hasil-pie-wrapper {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 8px 0 16px;
+}
+
+.hasil-pie-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.hasil-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.hasil-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Geom', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #183458;
+}
+
+.hasil-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Tentang Dirimu Card */
+.hasil-about-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.hasil-about-content {
+    flex: 1;
+}
+
+.hasil-about-text {
+    font-family: 'Geom', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #183458;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.hasil-about-img {
+    width: 90px;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+/* Section 3: Kekuatan Utama */
+.hasil-section-header {
+    text-align: center;
+    font-family: 'Geom', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #183458;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.hasil-strengths-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+}
+
+.hasil-strength-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.hasil-strength-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.hasil-strength-title {
+    font-family: 'Geom', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #183458;
+    margin: 0 0 4px 0;
+}
+
+.hasil-strength-desc {
+    font-family: 'Geom', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #3b526d;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Section 4: Bottom Grid (Gaya Komunikasi & Perlu Diperhatikan) */
+.hasil-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 36px;
+}
+
+.hasil-accent-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border-left: 5px solid #183458;
+    padding: 22px 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.hasil-accent-card-title {
+    font-family: 'Geom', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #183458;
+    margin: 0 0 14px 0;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.hasil-subhead-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Geom', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #183458;
+    margin-bottom: 10px;
+}
+
+.hasil-accent-text {
+    font-family: 'Geom', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #183458;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.hasil-bullets-list {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hasil-bullets-list li {
+    font-family: 'Geom', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #183458;
+    line-height: 1.45;
+}
+
+.hasil-alert-icon-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ── Section 5: Persentase DISC Mu ── */
+.hasil-disc-percent-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 36px;
+}
+
+.hasil-disc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.hasil-disc-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 240px;
+}
+
+/* 3D Spherical Color Circles */
+.hasil-disc-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.circle-red {
+    background: radial-gradient(circle at 35% 35%, #f87171 0%, #d94335 60%, #991b1b 100%);
+}
+
+.circle-yellow {
+    background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f5cb42 60%, #b45309 100%);
+}
+
+.circle-green {
+    background: radial-gradient(circle at 35% 35%, #86efac 0%, #5cae76 60%, #14532d 100%);
+}
+
+.circle-blue {
+    background: radial-gradient(circle at 35% 35%, #7dd3fc 0%, #468fb7 60%, #1e3a8a 100%);
+}
+
+.hasil-disc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hasil-disc-trait-title {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #183458;
+}
+
+.trait-letter {
+    font-weight: 900;
+    margin-right: 8px;
+}
+
+.hasil-disc-trait-sub {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4b637e;
+}
+
+.hasil-disc-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    max-width: 440px;
+}
+
+.hasil-disc-bar-track {
+    flex: 1;
+    height: 22px;
+    background: #ffffff;
+    border: 1.5px solid #257393;
+    border-radius: 999px;
+    padding: 2px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.hasil-disc-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caac4 0%, #3a8da3 50%, #257393 100%);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+.hasil-disc-percent-text {
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #183458;
+    min-width: 44px;
+    text-align: right;
+}
+
+/* Download PDF Button Wrapper */
+.hasil-pdf-btn-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.hasil-btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #4caac4 0%, #3a8da3 50%, #257393 100%);
+    color: #ffffff;
+    font-family: 'Geom', 'Georama', sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 115, 147, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hasil-btn-pdf:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(37, 115, 147, 0.45);
+}
+
+/* Responsiveness */
+@media (max-width: 900px) {
+    .hasil-two-col-grid,
+    .hasil-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hasil-strengths-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hasil-result-card {
+        padding: 20px 24px;
+    }
+
+    .hasil-hero-title {
+        font-size: 20px;
+    }
+
+    .hasil-disc-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .hasil-disc-right {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .hasil-main-container {
+        padding: 24px 16px 40px;
+    }
+
+    .hasil-hero-title {
+        font-size: 18px;
+    }
+
+    .hasil-result-card {
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    .hasil-top-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .hasil-btn-pdf {
+        width: 100%;
+        justify-content: center;
+    }
+}

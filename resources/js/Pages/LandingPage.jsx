@@ -35,18 +35,18 @@ export default function LandingPage() {
             <HeroSection />
 
             {/* Main Sections Container (Figma Unified Container Card) */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-0">
-                <div className="relative overflow-hidden w-full explanation-card-bg rounded-t-[28px] md:rounded-t-[36px] rounded-b-none pt-6 md:pt-10 px-6 md:px-10 pb-0 shadow-md animate-fade-in-up">
+            <div className="max-w-4xl mx-auto px-3 sm:px-6 md:px-8 pb-0">
+                <div className="relative overflow-hidden w-full explanation-card-bg rounded-t-[24px] md:rounded-t-[30px] rounded-b-none pt-4 sm:pt-6 md:pt-8 px-4 sm:px-6 md:px-8 pb-0 shadow-md animate-fade-in-up">
                     {/* Top-Left Decorative Accent Blob */}
-                    <div className="absolute -top-10 -left-10 w-44 h-44 bg-white/40 rounded-full blur-xs pointer-events-none"></div>
+                    <div className="absolute -top-10 -left-10 w-36 h-36 bg-white/40 rounded-full blur-xs pointer-events-none"></div>
 
                     {/* Nested Sections */}
-                    <div className="relative z-10 space-y-10">
+                    <div className="relative z-10 space-y-6 sm:space-y-8 md:space-y-10">
                         {/* Section 1: Kenali Dirimu Lebih Dalam dengan DISC */}
                         <DiscOverviewSection />
 
                         {/* Heading */}
-                        <h2 className="section-title-disc text-center mb-8">
+                        <h2 className="section-title-disc text-center my-3 sm:my-4 md:my-6 text-lg sm:text-xl md:text-2xl">
                             Apa itu DISC?
                         </h2>
 
@@ -65,10 +65,10 @@ export default function LandingPage() {
                 <button
                     onClick={scrollToTop}
                     aria-label="Scroll to Top"
-                    className="fixed bottom-8 right-8 z-50 p-3.5 md:p-4 bg-gradient-to-r from-[#59b8cb] to-[#398FA7] text-white rounded-full shadow-[0_6px_22px_rgba(57,143,167,0.45)] hover:shadow-[0_8px_28px_rgba(57,143,167,0.65)] hover:scale-110 active:scale-95 transition-all duration-300 animate-bounce-slow flex items-center justify-center group cursor-pointer border border-white/30"
+                    className="fixed bottom-6 right-6 z-50 p-2.5 md:p-3 bg-gradient-to-r from-[#59b8cb] to-[#398FA7] text-white rounded-full shadow-[0_4px_16px_rgba(57,143,167,0.45)] hover:shadow-[0_6px_22px_rgba(57,143,167,0.65)] hover:scale-110 active:scale-95 transition-all duration-300 animate-bounce-slow flex items-center justify-center group cursor-pointer border border-white/30"
                 >
                     <svg 
-                        className="w-6 h-6 transform group-hover:-translate-y-1 transition-transform duration-200" 
+                        className="w-5 h-5 transform group-hover:-translate-y-1 transition-transform duration-200" 
                         fill="none" 
                         viewBox="0 0 24 24" 
                         stroke="currentColor" 
