@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libpng-dev \
     libsqlite3-dev \
-    && docker-php-ext-install zip gd \
+    && docker-php-ext-install pdo_mysql zip gd \
     && a2enmod rewrite
 
 # 2. Set Apache Document Root to Laravel's public folder
