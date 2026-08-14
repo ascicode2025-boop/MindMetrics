@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { auth, authApi } from '../../services/api';
 import '../../../css/Admin/Sidebar.css';
 
@@ -39,6 +40,7 @@ export default function Sidebar({
     // Evaluate active status based on activeTab or currentPath
     const isDasborActive = activeTab === 'dasbor' || currentPath === '/admin/dashboard' || currentPath === '/admin';
     const isPesertaActive = activeTab === 'peserta' || currentPath === '/admin/peserta';
+    const isProfilActive = activeTab === 'profil' || currentPath === '/admin/profil';
 
     return (
         <>
@@ -110,6 +112,21 @@ export default function Sidebar({
                             </span>
                             <span className="admin-sidebar-item-text">Peserta</span>
                         </button>
+
+                        {/* Profil Saya Menu Item */}
+                        <button
+                            type="button"
+                            className={`admin-sidebar-item ${isProfilActive ? 'active' : ''}`}
+                            onClick={() => handleNavClick('/admin/profil', 'profil')}
+                        >
+                            <span className="admin-sidebar-icon-wrapper">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            </span>
+                            <span className="admin-sidebar-item-text">Profil Saya</span>
+                        </button>
                     </nav>
                 </div>
 
@@ -133,89 +150,84 @@ export default function Sidebar({
             </aside>
 
             {/* Modal Konfirmasi Logout Admin */}
-            {showLogoutModal && (
-                <div style={{
-                    position: 'fixed',
-                    inset: 0,
-                    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-                    backdropFilter: 'blur(4px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 9999,
-                    animation: 'adminModalFadeIn 0.2s ease',
-                }}>
-                    <div style={{
-                        backgroundColor: '#ffffff',
-                        borderRadius: '24px',
-                        width: '340px',
-                        maxWidth: '90%',
-                        padding: '32px 28px 26px',
-                        boxShadow: '0 20px 60px rgba(0, 0, 0, 0.2)',
-                        fontFamily: "'Montserrat', sans-serif",
-                        animation: 'adminModalSlideUp 0.25s ease',
-                    }}>
-                        <p style={{
-                            fontSize: '1.15rem',
-                            fontWeight: 800,
-                            color: '#0c233e',
-                            margin: '0 0 24px',
-                            textAlign: 'left',
-                            lineHeight: 1.35,
-                        }}>
-                            Yakin ingin keluar dari sistem?
-                        </p>
+            <AnimatePresence>
+                {showLogoutModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-[#071626]/70 backdrop-blur-md z-[9999] flex items-center justify-center p-4 sm:p-6"
+                        onClick={() => setShowLogoutModal(false)}
+                        style={{ position: 'fixed', inset: 0 }}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.85, y: 20, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.85, y: 20, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 340, damping: 25 }}
+                            className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-slate-100 relative overflow-hidden flex flex-col items-center text-center"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Background Soft Glow */}
+                            <div className="absolute -top-16 -right-16 w-36 h-36 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start' }}>
-                            {/* Tidak */}
+                            {/* Top Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setShowLogoutModal(false)}
-                                style={{
-                                    backgroundColor: '#d4d4d4',
-                                    color: '#333333',
-                                    border: 'none',
-                                    borderRadius: '9999px',
-                                    padding: '9px 28px',
-                                    fontSize: '0.95rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    transition: 'background 0.2s',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#bebebe'}
-                                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#d4d4d4'}
+                                className="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+                                title="Tutup"
                             >
-                                Tidak
+                                ✕
                             </button>
 
-                            {/* Ya */}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowLogoutModal(false);
-                                    handleLogout();
-                                }}
-                                style={{
-                                    background: 'linear-gradient(135deg, #4caac4 0%, #257393 100%)',
-                                    color: '#ffffff',
-                                    border: 'none',
-                                    borderRadius: '9999px',
-                                    padding: '9px 32px',
-                                    fontSize: '0.95rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    boxShadow: '0 4px 14px rgba(37, 115, 147, 0.3)',
-                                    transition: 'opacity 0.2s',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
-                                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+                            {/* MetricBot Mascot */}
+                            <motion.div 
+                                initial={{ y: 15, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                                className="w-24 h-24 mb-4 mt-2 overflow-hidden rounded-full border-4 border-slate-50 shadow-md bg-slate-50"
                             >
-                                Ya
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                                <img 
+                                    src="/Assets/mascot_metricbot.jpg" 
+                                    alt="MetricBot" 
+                                    className="w-full h-full object-cover object-top"
+                                />
+                            </motion.div>
+
+                            <h3 className="font-extrabold text-slate-900 text-lg leading-snug mb-2">
+                                Yakin ingin keluar?
+                            </h3>
+                            <p className="text-xs text-slate-500 font-medium leading-relaxed mb-6 max-w-[260px]">
+                                Sesi Anda sebagai Administrator akan berakhir. Anda harus masuk kembali untuk mengakses dashboard.
+                            </p>
+
+                            {/* Action Buttons */}
+                            <div className="flex items-center justify-center gap-3 w-full">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowLogoutModal(false)}
+                                    className="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-full transition-all cursor-pointer border border-slate-200/80 active:scale-95"
+                                >
+                                    Tidak
+                                </button>
+                                <motion.button
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    type="button"
+                                    onClick={() => {
+                                        setShowLogoutModal(false);
+                                        handleLogout();
+                                    }}
+                                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-[#4caac4] to-[#257393] hover:from-[#3a8fa7] hover:to-[#1a5a75] text-white text-xs font-extrabold rounded-full shadow-md transition-all cursor-pointer flex items-center justify-center"
+                                >
+                                    Ya, Keluar
+                                </motion.button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </>
     );
 }

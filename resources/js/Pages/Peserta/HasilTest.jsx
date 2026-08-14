@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../../Component/Peserta/Navbar';
 import Footer from '../../Component/Footer';
+import WorkplaceSimulatorModal from '../../Component/Peserta/WorkplaceSimulatorModal';
+import { discApi, auth } from '../../services/api';
 import '../../../css/Footer.css';
 import '../../../css/Peserta/Hasil.css';
 
@@ -12,7 +15,6 @@ function StarShape({ color }) {
     );
 }
 
-// Dual Star Icon ala gambar referensi Kekuatan Utama
 function DualStarIcon() {
     return (
         <svg width="42" height="42" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
@@ -22,48 +24,31 @@ function DualStarIcon() {
     );
 }
 
-// Reusable SVG Pie Chart for DISC profile
-function DiscPieChart({ d = 20, i = 85, s = 50, c = 13 }) {
-    const total = d + i + s + c;
+function DiscPieChart({ d = 0, i = 0, s = 0, c = 0 }) {
+    const total = d + i + s + c || 1;
     const slices = [
-        { label: 'D', value: d, color: '#d94335' }, // Red
-        { label: 'I', value: i, color: '#f5cb42' }, // Yellow
-        { label: 'S', value: s, color: '#5cae76' }, // Green
-        { label: 'C', value: c, color: '#468fb7' }  // Blue
+        { label: 'D', value: d, color: '#d94335' },
+        { label: 'I', value: i, color: '#f5cb42' },
+        { label: 'S', value: s, color: '#5cae76' },
+        { label: 'C', value: c, color: '#468fb7' }
     ];
-
     let cumulativePercent = 0;
-
-    const getCoordinatesForPercent = (percent) => {
-        const x = Math.cos(2 * Math.PI * percent);
-        const y = Math.sin(2 * Math.PI * percent);
-        return [x, y];
-    };
+    const getCoords = (pct) => [Math.cos(2 * Math.PI * pct), Math.sin(2 * Math.PI * pct)];
 
     return (
         <div className="hasil-pie-wrapper">
             <svg viewBox="-1 -1 2 2" className="hasil-pie-svg">
                 {slices.map((slice, idx) => {
-                    const startPercent = cumulativePercent;
-                    const slicePercent = slice.value / total;
-                    cumulativePercent += slicePercent;
-                    const endPercent = cumulativePercent;
-
-                    const [startX, startY] = getCoordinatesForPercent(startPercent);
-                    const [endX, endY] = getCoordinatesForPercent(endPercent);
-                    const largeArcFlag = slicePercent > 0.5 ? 1 : 0;
-
-                    const pathData = [
-                        `M 0 0`,
-                        `L ${startX} ${startY}`,
-                        `A 1 1 0 ${largeArcFlag} 1 ${endX} ${endY}`,
-                        `Z`
-                    ].join(' ');
-
+                    const start    = cumulativePercent;
+                    const pct      = slice.value / total;
+                    cumulativePercent += pct;
+                    const [sx, sy] = getCoords(start);
+                    const [ex, ey] = getCoords(cumulativePercent);
+                    const large    = pct > 0.5 ? 1 : 0;
                     return (
                         <path
                             key={idx}
-                            d={pathData}
+                            d={`M 0 0 L ${sx} ${sy} A 1 1 0 ${large} 1 ${ex} ${ey} Z`}
                             fill={slice.color}
                         />
                     );
@@ -73,145 +58,302 @@ function DiscPieChart({ d = 20, i = 85, s = 50, c = 13 }) {
     );
 }
 
-export default function HasilTest({ onNavigate }) {
+function AnimatedBar({ percent, color }) {
     return (
-        <div className="hasil-page">
-            {/* ── Background Glow & Floating Stars ── */}
-            <div className="hasil-bg-glow" />
-            <div className="hasil-star-wrapper star-anim-1" style={{ top: '80px', right: '35%', width: '28px', height: '28px' }}>
-                <StarShape color="#FACC15" />
-            </div>
-            <div className="hasil-star-wrapper star-anim-2" style={{ top: '140px', right: '24%', width: '26px', height: '26px' }}>
-                <StarShape color="#4ADE80" />
-            </div>
-            <div className="hasil-star-wrapper star-anim-3" style={{ top: '70px', right: '14%', width: '32px', height: '32px' }}>
-                <StarShape color="#38BDF8" />
-            </div>
-            <div className="hasil-star-wrapper star-anim-1" style={{ top: '120px', right: '6%', width: '30px', height: '30px' }}>
-                <StarShape color="#F87171" />
-            </div>
+        <div className="hasil-disc-bar-track">
+            <motion.div
+                className="hasil-disc-bar-fill"
+                initial={{ width: 0 }}
+                animate={{ width: `${percent}%` }}
+                transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
+                style={{ background: color }}
+            />
+        </div>
+    );
+}
 
-            {/* ── Seamless Navbar (No separator line) ── */}
+export default function HasilTest({ onNavigate }) {
+    const [result,  setResult]  = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error,   setError]   = useState(null);
+    const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
+
+    const user = auth.getUser();
+
+    useEffect(() => {
+        let isMounted = true;
+
+        // Safety timeout: ensure loading state never gets stuck forever
+        const safetyTimer = setTimeout(() => {
+            if (isMounted) setLoading(false);
+        }, 4000);
+
+        // 1. Try localStorage cache first for instantaneous rendering
+        const cached = localStorage.getItem('disc_result');
+        if (cached) {
+            try {
+                const parsed = JSON.parse(cached);
+                setResult(parsed);
+                setLoading(false);
+            } catch (e) {
+                console.error('Invalid cache:', e);
+            }
+        }
+
+        // 2. Fetch latest result from API to guarantee freshness
+        discApi.getResult()
+            .then(res => {
+                if (!isMounted) return;
+                if (res.data?.result) {
+                    setResult(res.data.result);
+                    localStorage.setItem('disc_result', JSON.stringify(res.data.result));
+                    setError(null);
+                } else if (!cached) {
+                    setError('Belum ada hasil tes. Silakan kerjakan tes terlebih dahulu.');
+                }
+            })
+            .catch((err) => {
+                console.error('Fetch result error:', err);
+                if (!isMounted) return;
+                if (!cached) {
+                    setError('Gagal memuat hasil tes. Silakan coba lagi.');
+                }
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setLoading(false);
+                    clearTimeout(safetyTimer);
+                }
+            });
+
+        return () => {
+            isMounted = false;
+            clearTimeout(safetyTimer);
+        };
+    }, []);
+
+    // ─── Loading State ────────────────────────────────────────────────────────
+    if (loading) {
+        return (
+            <div className="hasil-page">
+                <Navbar activeTab="hasil-tes" onNavigate={onNavigate} />
+                <main className="hasil-main-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex flex-col items-center gap-4"
+                    >
+                        <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
+                            style={{ width: 48, height: 48, border: '4px solid #e2e8f0', borderTopColor: '#257393', borderRadius: '50%' }}
+                        />
+                        <p style={{ color: '#64748b', fontWeight: 600, fontSize: '0.95rem' }}>Memuat hasil tes...</p>
+                    </motion.div>
+                </main>
+                <Footer />
+            </div>
+        );
+    }
+
+    // ─── Error / No Result State ──────────────────────────────────────────────
+    if (error || !result) {
+        return (
+            <div className="hasil-page">
+                <Navbar activeTab="hasil-tes" onNavigate={onNavigate} />
+                <main className="hasil-main-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col items-center gap-4 text-center max-w-sm px-4"
+                    >
+                        <div style={{ fontSize: '3rem' }}>📋</div>
+                        <h3 style={{ fontWeight: 700, color: '#0c233e', fontSize: '1.1rem' }}>
+                            {error || 'Belum ada hasil tes'}
+                        </h3>
+                        <p style={{ color: '#64748b', fontSize: '0.85rem' }}>
+                            Kerjakan tes DISC terlebih dahulu untuk melihat hasil analisis kepribadianmu.
+                        </p>
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => onNavigate && onNavigate('/peserta/dashboard')}
+                            style={{
+                                background: 'linear-gradient(to right, #4caac4, #257393)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '10px 28px',
+                                fontWeight: 700,
+                                fontSize: '0.85rem',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            Kembali ke Dashboard
+                        </motion.button>
+                    </motion.div>
+                </main>
+                <Footer />
+            </div>
+        );
+    }
+
+    // ─── Render Result ────────────────────────────────────────────────────────
+    const d = result.percent_d ?? 0;
+    const i = result.percent_i ?? 0;
+    const s = result.percent_s ?? 0;
+    const c = result.percent_c ?? 0;
+
+    const strengths = result.ai_strengths ?? [];
+    const watchouts = result.ai_watchouts ?? [];
+    const about     = result.ai_about     ?? '';
+    const commStyle = result.ai_communication ?? '';
+
+    // Split about into 2 paragraphs
+    const aboutParts = about.split(/\n+/).filter(Boolean);
+
+    return (
+        <motion.div
+            className="hasil-page"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+        >
+            {/* ── Background ── */}
+            <div className="hasil-bg-glow" />
+            {[
+                { top: '80px',  right: '35%', w: '28px', color: '#FACC15', cls: 'star-anim-1' },
+                { top: '140px', right: '24%', w: '26px', color: '#4ADE80', cls: 'star-anim-2' },
+                { top: '70px',  right: '14%', w: '32px', color: '#38BDF8', cls: 'star-anim-3' },
+                { top: '120px', right: '6%',  w: '30px', color: '#F87171', cls: 'star-anim-1' },
+            ].map((s, i) => (
+                <div key={i} className={`hasil-star-wrapper ${s.cls}`} style={{ top: s.top, right: s.right, width: s.w, height: s.w }}>
+                    <StarShape color={s.color} />
+                </div>
+            ))}
+
+            {/* ── Navbar ── */}
             <Navbar activeTab="hasil-tes" onNavigate={onNavigate} />
 
-            {/* ── Main Content Area ── */}
+            {/* ── Main Content ── */}
             <main className="hasil-main-container">
-                
+
                 {/* Hero Result Banner */}
-                <div className="hasil-hero-section">
+                <motion.div
+                    className="hasil-hero-section"
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.1 }}
+                >
                     <h1 className="hasil-hero-title">HASIL PROFIL DISC</h1>
-                    
+
                     <div className="hasil-result-card">
                         <div className="hasil-result-subtitle">Kepribadianmu adalah</div>
-                        <div className="hasil-result-main-trait">THE INSPIRER (IS)</div>
-                        <div className="hasil-result-tagline">The People Person</div>
+                        <div className="hasil-result-main-trait">{result.profile_name} ({result.dominant_profile})</div>
+                        <div className="hasil-result-tagline">{result.profile_tagline}</div>
                     </div>
 
-                    <p className="hasil-hero-description">
-                        Kamu adalah pribadi yang hangat, komunikatif, dan senang membangun hubungan positif dengan orang lain.
-                    </p>
-                </div>
+                    {result.profile_quote && (
+                        <p className="hasil-hero-description" style={{ fontStyle: 'italic', color: '#3a7a94' }}>
+                            "{result.profile_quote}"
+                        </p>
+                    )}
+                </motion.div>
 
-                {/* Middle Two Columns (Diagram DISC & Tentang Dirimu) */}
-                <div className="hasil-two-col-grid">
-                    
-                    {/* Left Card: Diagram DISC */}
+                {/* Middle Two Columns */}
+                <motion.div
+                    className="hasil-two-col-grid"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                    {/* Left: Pie Chart */}
                     <div className="hasil-card hasil-chart-container">
                         <h2 className="hasil-card-title">Diagram DISC</h2>
-                        
-                        <DiscPieChart d={20} i={85} s={50} c={13} />
-
+                        <DiscPieChart d={d} i={i} s={s} c={c} />
                         <div className="hasil-legend-row">
-                            <div className="hasil-legend-item">
-                                <span className="hasil-legend-dot" style={{ background: '#d94335' }} />
-                                D 20%
-                            </div>
-                            <div className="hasil-legend-item">
-                                <span className="hasil-legend-dot" style={{ background: '#f5cb42' }} />
-                                I 85%
-                            </div>
-                            <div className="hasil-legend-item">
-                                <span className="hasil-legend-dot" style={{ background: '#5cae76' }} />
-                                S 50%
-                            </div>
-                            <div className="hasil-legend-item">
-                                <span className="hasil-legend-dot" style={{ background: '#468fb7' }} />
-                                C 13%
-                            </div>
+                            <div className="hasil-legend-item"><span className="hasil-legend-dot" style={{ background: '#d94335' }} />D {Math.round(d)}%</div>
+                            <div className="hasil-legend-item"><span className="hasil-legend-dot" style={{ background: '#f5cb42' }} />I {Math.round(i)}%</div>
+                            <div className="hasil-legend-item"><span className="hasil-legend-dot" style={{ background: '#5cae76' }} />S {Math.round(s)}%</div>
+                            <div className="hasil-legend-item"><span className="hasil-legend-dot" style={{ background: '#468fb7' }} />C {Math.round(c)}%</div>
                         </div>
                     </div>
 
-                    {/* Right Card: Tentang Dirimu */}
+                    {/* Right: About */}
                     <div className="hasil-card">
                         <div className="hasil-about-wrapper">
                             <div className="hasil-about-content">
                                 <h2 className="hasil-card-title">TENTANG DIRIMU</h2>
-                                <p className="hasil-about-text">
-                                    Kamu cenderung menjadi pribadi yang mudah bergaul, antusias, dan peduli terhadap hubungan dengan orang lain. Kamu menikmati lingkungan yang suportif dan nyaman, serta cenderung membawa energi positif dalam sebuah kelompok.
-                                </p>
-                                <p className="hasil-about-text">
-                                    Kamu juga memiliki kecenderungan untuk menjaga keharmonisan dan mempertimbangkan perasaan orang lain sebelum bertindak.
-                                </p>
+                                {aboutParts.length > 0 ? (
+                                    aboutParts.map((para, idx) => (
+                                        <p key={idx} className="hasil-about-text">{para}</p>
+                                    ))
+                                ) : (
+                                    <p className="hasil-about-text">
+                                        Kamu memiliki kepribadian yang unik berkarakter positif berdasarkan profil {result.profile_name}. Kamu bergerak cepat, dinamis, dan memiliki potensi besar untuk menginspirasi orang-orang di sekitarmu!
+                                    </p>
+                                )}
                             </div>
-                            <img 
-                                src="/Assets/PrempuanKanan.png" 
-                                alt="Ilustrasi Peserta" 
+                            <img
+                                src="/Assets/Prempuan.png"
+                                alt="Ilustrasi Peserta Ceria"
                                 className="hasil-about-img"
                             />
                         </div>
                     </div>
-
-                </div>
+                </motion.div>
 
                 {/* Section 3: Kekuatan Utama */}
-                <div className="hasil-section-header">
-                    KEKUATAN UTAMA
-                </div>
-
-                <div className="hasil-strengths-grid">
-                    {/* Strength 1 */}
-                    <div className="hasil-strength-card">
-                        <DualStarIcon />
-                        <div className="hasil-strength-body">
-                            <h3 className="hasil-strength-title">Komunikatif</h3>
-                            <p className="hasil-strength-desc">Mudah membangun hubungan dengan orang lain</p>
+                {strengths.length > 0 && (
+                    <>
+                        <motion.div
+                            className="hasil-section-header"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.35 }}
+                        >
+                            KEKUATAN UTAMA
+                        </motion.div>
+                        <div className="hasil-strengths-grid">
+                            {strengths.map((str, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    className="hasil-strength-card"
+                                    initial={{ opacity: 0, y: 16 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: 0.4 + idx * 0.1 }}
+                                >
+                                    <DualStarIcon />
+                                    <div className="hasil-strength-body">
+                                        <h3 className="hasil-strength-title">{str.title}</h3>
+                                        <p className="hasil-strength-desc">{str.desc}</p>
+                                    </div>
+                                </motion.div>
+                            ))}
                         </div>
-                    </div>
-
-                    {/* Strength 2 */}
-                    <div className="hasil-strength-card">
-                        <DualStarIcon />
-                        <div className="hasil-strength-body">
-                            <h3 className="hasil-strength-title">Suportif</h3>
-                            <p className="hasil-strength-desc">Senang membantu dan mendukung orang lain</p>
-                        </div>
-                    </div>
-
-                    {/* Strength 3 */}
-                    <div className="hasil-strength-card">
-                        <DualStarIcon />
-                        <div className="hasil-strength-body">
-                            <h3 className="hasil-strength-title">Optimis</h3>
-                            <p className="hasil-strength-desc">Melihat sisi positif dalam berbagai situasi</p>
-                        </div>
-                    </div>
-                </div>
+                    </>
+                )}
 
                 {/* Section 4: Bottom Grid */}
-                <div className="hasil-bottom-grid">
+                <motion.div
+                    className="hasil-bottom-grid"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                >
                     {/* Gaya Komunikasi */}
                     <div className="hasil-accent-card">
                         <h3 className="hasil-accent-card-title">GAYA KOMUNIKASI</h3>
                         <div className="hasil-subhead-row">
                             <span>💬</span>
-                            <span>Hangat &amp; Persuasif</span>
+                            <span>{result.profile_tagline}</span>
                         </div>
                         <p className="hasil-accent-text">
-                            Kamu cenderung berkomunikasi dengan cara yang ramah dan terbuka. Kamu mudah menunjukkan antusiasme dan membangun hubungan sebelum menyampaikan pendapat atau mengajak orang lain.
+                            {commStyle || 'Kamu berkomunikasi dengan cara yang unik sesuai kepribadianmu.'}
                         </p>
                     </div>
 
-                    {/* Hal Yang Perlu Diperhatikan */}
+                    {/* Hal yang Perlu Diperhatikan */}
                     <div className="hasil-accent-card">
                         <div className="hasil-accent-card-title">
                             <span>HAL YANG PERLU DIPERHATIKAN</span>
@@ -223,103 +365,77 @@ export default function HasilTest({ onNavigate }) {
                             </span>
                         </div>
                         <ul className="hasil-bullets-list">
-                            <li>Terkadang terlalu mempertimbangkan pendapat orang lain.</li>
-                            <li>Dapat menghindari konflik demi menjaga hubungan tetap harmonis.</li>
-                            <li>Perlu memastikan keputusan tetap fokus pada tujuan.</li>
+                            {watchouts.length > 0 ? (
+                                watchouts.map((w, idx) => <li key={idx}>{w}</li>)
+                            ) : (
+                                <li>Terus tingkatkan kesadaran diri dan kembangkan potensi secara konsisten.</li>
+                            )}
                         </ul>
                     </div>
-                </div>
+                </motion.div>
 
-                {/* Section 5: Persentase DISC Mu */}
-                <div className="hasil-section-header" style={{ marginTop: '48px', marginBottom: '28px' }}>
-                    PERSENTASE DISC MU
-                </div>
+                {/* Section 5: DISC Percentage Bars */}
+                <motion.div
+                    className="hasil-section-header"
+                    style={{ marginTop: '48px', marginBottom: '28px' }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
+                >
+                    PERSENTASE DISC KAMU
+                </motion.div>
 
-                <div className="hasil-disc-percent-container">
-                    {/* Row 1: D Dominance */}
-                    <div className="hasil-disc-row">
-                        <div className="hasil-disc-left">
-                            <div className="hasil-disc-circle circle-red" />
-                            <div className="hasil-disc-info">
-                                <div className="hasil-disc-trait-title">
-                                    <span className="trait-letter">D</span> Dominance
+                <motion.div
+                    className="hasil-disc-percent-container"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.65 }}
+                >
+                    {[
+                        { letter: 'D', label: 'Dominance',        sub: 'Tegas · Berani · Berorientasi hasil', pct: d, cls: 'circle-red',    color: '#d94335' },
+                        { letter: 'I', label: 'Influence',         sub: 'Antusias · Komunikatif · Persuasif',  pct: i, cls: 'circle-yellow', color: '#f5cb42' },
+                        { letter: 'S', label: 'Steadiness',        sub: 'Sabar · Suportif · Konsisten',        pct: s, cls: 'circle-green',  color: '#5cae76' },
+                        { letter: 'C', label: 'Conscientiousness', sub: 'Analitis · Teliti · Sistematis',      pct: c, cls: 'circle-blue',   color: '#468fb7' },
+                    ].map((trait) => (
+                        <div key={trait.letter} className="hasil-disc-row">
+                            <div className="hasil-disc-left">
+                                <div className={`hasil-disc-circle ${trait.cls}`} />
+                                <div className="hasil-disc-info">
+                                    <div className="hasil-disc-trait-title">
+                                        <span className="trait-letter">{trait.letter}</span> {trait.label}
+                                    </div>
+                                    <div className="hasil-disc-trait-sub">{trait.sub}</div>
                                 </div>
-                                <div className="hasil-disc-trait-sub">Tegas · Berani · Berorientasi hasil</div>
+                            </div>
+                            <div className="hasil-disc-right">
+                                <AnimatedBar percent={Math.round(trait.pct)} color={trait.color} />
+                                <span className="hasil-disc-percent-text">{Math.round(trait.pct)}%</span>
                             </div>
                         </div>
-                        <div className="hasil-disc-right">
-                            <div className="hasil-disc-bar-track">
-                                <div className="hasil-disc-bar-fill" style={{ width: '20%' }} />
-                            </div>
-                            <span className="hasil-disc-percent-text">20%</span>
-                        </div>
+                    ))}
+
+                    {/* Explanatory Note */}
+                    <div style={{
+                        marginTop: '20px',
+                        padding: '14px 18px',
+                        background: 'rgba(255, 255, 255, 0.7)',
+                        borderRadius: '12px',
+                        border: '1px solid rgba(58, 122, 148, 0.15)',
+                        fontSize: '13.5px',
+                        color: '#4a607a',
+                        lineHeight: '1.6'
+                    }}>
+                        <strong style={{ color: '#2b586c', fontWeight: '700' }}>💡 Penjelasan Persentase:</strong> Persentase di atas dihitung secara akurat dari 24 soal berdasarkan distribusi jawaban <em>MOST (Paling Mirip)</em> yang kamu pilih. Total akumulasi seluruh dimensi (D + I + S + C) berjumlah tepat <strong>100%</strong>, di mana persentase tertinggi menggambarkan gaya perilaku dominanmu.
                     </div>
 
-                    {/* Row 2: I Influence */}
-                    <div className="hasil-disc-row">
-                        <div className="hasil-disc-left">
-                            <div className="hasil-disc-circle circle-yellow" />
-                            <div className="hasil-disc-info">
-                                <div className="hasil-disc-trait-title">
-                                    <span className="trait-letter">I</span> Influence
-                                </div>
-                                <div className="hasil-disc-trait-sub">Antusias · Komunikatif · Persuasif</div>
-                            </div>
-                        </div>
-                        <div className="hasil-disc-right">
-                            <div className="hasil-disc-bar-track">
-                                <div className="hasil-disc-bar-fill" style={{ width: '85%' }} />
-                            </div>
-                            <span className="hasil-disc-percent-text">85%</span>
-                        </div>
-                    </div>
-
-                    {/* Row 3: S Steadiness */}
-                    <div className="hasil-disc-row">
-                        <div className="hasil-disc-left">
-                            <div className="hasil-disc-circle circle-green" />
-                            <div className="hasil-disc-info">
-                                <div className="hasil-disc-trait-title">
-                                    <span className="trait-letter">S</span> Steadiness
-                                </div>
-                                <div className="hasil-disc-trait-sub">Sabar · Suportif · Konsisten</div>
-                            </div>
-                        </div>
-                        <div className="hasil-disc-right">
-                            <div className="hasil-disc-bar-track">
-                                <div className="hasil-disc-bar-fill" style={{ width: '50%' }} />
-                            </div>
-                            <span className="hasil-disc-percent-text">50%</span>
-                        </div>
-                    </div>
-
-                    {/* Row 4: C Conscientiousness */}
-                    <div className="hasil-disc-row">
-                        <div className="hasil-disc-left">
-                            <div className="hasil-disc-circle circle-blue" />
-                            <div className="hasil-disc-info">
-                                <div className="hasil-disc-trait-title">
-                                    <span className="trait-letter">C</span> Conscientiousness
-                                </div>
-                                <div className="hasil-disc-trait-sub">Analitis · Teliti · Sistematis</div>
-                            </div>
-                        </div>
-                        <div className="hasil-disc-right">
-                            <div className="hasil-disc-bar-track">
-                                <div className="hasil-disc-bar-fill" style={{ width: '13%' }} />
-                            </div>
-                            <span className="hasil-disc-percent-text">13%</span>
-                        </div>
-                    </div>
-
-                    {/* Download PDF Button */}
-                    <div className="hasil-pdf-btn-wrapper">
-                        <button
+                    {/* Action Buttons (Download PDF & Workplace Simulator) */}
+                    <div className="hasil-pdf-btn-wrapper flex-wrap justify-center gap-3">
+                        <motion.button
                             type="button"
                             className="hasil-btn-pdf"
-                            onClick={() => {
-                                if (onNavigate) onNavigate('/peserta/hasil-pdf');
-                            }}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => onNavigate && onNavigate('/peserta/hasil-pdf')}
                         >
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -327,14 +443,32 @@ export default function HasilTest({ onNavigate }) {
                                 <line x1="12" y1="15" x2="12" y2="3" />
                             </svg>
                             <span>Unduh PDF</span>
-                        </button>
+                        </motion.button>
+
+                        <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setIsSimulatorOpen(true)}
+                            className="px-6 py-3.5 bg-gradient-to-r from-slate-900 via-slate-800 to-cyan-950 text-cyan-300 border border-cyan-500/30 rounded-full font-black text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center gap-2"
+                        >
+                            <span>🎮 Uji Workplace Simulator</span>
+                            <span>➔</span>
+                        </motion.button>
                     </div>
-                </div>
+                </motion.div>
 
             </main>
 
+            {/* Workplace Simulator Modal */}
+            <WorkplaceSimulatorModal
+                isOpen={isSimulatorOpen}
+                onClose={() => setIsSimulatorOpen(false)}
+                userProfile={(result?.dominant_profile || 'D').split('')}
+            />
+
             {/* ── Footer ── */}
             <Footer />
-        </div>
+        </motion.div>
     );
 }

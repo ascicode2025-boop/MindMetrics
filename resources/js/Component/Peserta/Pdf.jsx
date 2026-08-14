@@ -205,12 +205,12 @@ export function PdfReportPage({
                     </div>
 
                     {/* Tengah: Trait */}
-                    <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'14px 16px', textAlign:'center' }}>
-                        <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', color:'#183458', marginBottom:5, letterSpacing:'0.03em' }}>HASIL PROFIL</div>
-                        <div style={{ fontSize:21, fontWeight:900, color:'#0c233e', marginBottom:9, lineHeight:1.2 }}>{discResult.trait}</div>
-                        <span style={{ background:'#257393', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 18px', borderRadius:999, whiteSpace:'nowrap' }}>
+                    <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'12px 16px', textAlign:'center' }}>
+                        <div style={{ fontSize:11, fontWeight:800, textTransform:'uppercase', color:'#183458', marginBottom:4, letterSpacing:'0.05em', lineHeight:1.2 }}>HASIL PROFIL</div>
+                        <div style={{ fontSize:20, fontWeight:900, color:'#0c233e', marginBottom:6, lineHeight:1.25, letterSpacing:'-0.01em' }}>{discResult.trait}</div>
+                        <div style={{ background:'#257393', color:'#ffffff', fontSize:11, fontWeight:700, padding:'4px 18px', borderRadius:999, whiteSpace:'nowrap', display:'inline-block', lineHeight:1.3 }}>
                             {discResult.tagline}
-                        </span>
+                        </div>
                     </div>
 
                     {/* Kanan: Quote */}
@@ -239,7 +239,10 @@ export function PdfReportPage({
             <div style={{ marginBottom:12, position:'relative', zIndex:1 }}>
                 <div style={{ fontSize:14.5, fontWeight:900, color:'#0c233e', textTransform:'uppercase', marginBottom:9 }}>KARAKTER UTAMA</div>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:9 }}>
-                    {karakter.map(k => (
+                    {(discResult.strengths && discResult.strengths.length > 0
+                        ? discResult.strengths.slice(0, 4).map(s => ({ name: s.title, desc: s.desc }))
+                        : karakter
+                    ).map(k => (
                         <div key={k.name} style={{
                             border:'1px solid #dde8ee', borderLeft:'4px solid #3ca2b9',
                             borderRadius:9, padding:'9px 11px', background:'#ffffff',
@@ -258,7 +261,7 @@ export function PdfReportPage({
             }}>
                 <div style={{ fontSize:13.5, fontWeight:800, color:'#0c233e', marginBottom:6 }}>Gaya Komunikasi</div>
                 <div style={{ height:1, background:'#dde8ee', marginBottom:8 }} />
-                <div style={{ fontSize:11.5, color:'#257393', fontWeight:700, marginBottom:5 }}>💬 Hangat &amp; Persuasif</div>
+                <div style={{ fontSize:11.5, color:'#257393', fontWeight:700, marginBottom:5 }}>💬 {discResult.tagline || 'Hangat & Persuasif'}</div>
                 <div style={{ fontSize:11.5, fontWeight:400, color:'#183458', lineHeight:1.45 }}>{discResult.communication}</div>
             </div>
 
@@ -271,11 +274,14 @@ export function PdfReportPage({
                 }}>
                     <div style={{ fontSize:13.5, fontWeight:800, color:'#0c233e', marginBottom:6 }}>Hal yang Perlu Diperhatikan</div>
                     <div style={{ height:1, background:'#dde8ee', marginBottom:8 }} />
-                    {[
-                        'Terlalu mempertimbangkan pendapat orang lain.',
-                        'Cenderung menghindari konflik.',
-                        'Perlu tetap fokus pada tujuan saat mengambil keputusan.',
-                    ].map((t, idx) => (
+                    {(discResult.watchouts && discResult.watchouts.length > 0
+                        ? discResult.watchouts.slice(0, 3)
+                        : [
+                            'Terlalu mempertimbangkan pendapat orang lain.',
+                            'Cenderung menghindari konflik.',
+                            'Perlu tetap fokus pada tujuan saat mengambil keputusan.',
+                        ]
+                    ).map((t, idx) => (
                         <div key={idx} style={{ display:'flex', alignItems:'flex-start', gap:7, fontSize:11, color:'#183458', lineHeight:1.45, marginBottom:8 }}>
                             <span style={{ flexShrink:0 }}>⚠️</span>
                             <span>{t}</span>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import '../../css/Login.css';
 import Footer from '../Component/Footer';
+import AuthCharacters from '../Component/AuthCharacters';
 import { authApi, auth } from '../services/api';
 import Swal from 'sweetalert2';
 
@@ -42,6 +44,28 @@ export default function Login({ onNavigate }) {
     const [loading, setLoading] = useState(false);
     const [loadingGoogle, setLoadingGoogle] = useState(false);
     const [lockoutCooldown, setLockoutCooldown] = useState(0);
+    const [adminPassword, setAdminPassword] = useState(
+        () => localStorage.getItem('admin_updated_password') || 'admin123'
+    );
+
+    // Sync admin updated password dynamically across focus, storage, and custom events
+    useEffect(() => {
+        const updatePassFromStorage = () => {
+            const latest = localStorage.getItem('admin_updated_password') || 'admin123';
+            setAdminPassword(latest);
+        };
+        updatePassFromStorage();
+        const interval = setInterval(updatePassFromStorage, 1000);
+        window.addEventListener('admin_password_updated', updatePassFromStorage);
+        window.addEventListener('storage', updatePassFromStorage);
+        window.addEventListener('focus', updatePassFromStorage);
+        return () => {
+            clearInterval(interval);
+            window.removeEventListener('admin_password_updated', updatePassFromStorage);
+            window.removeEventListener('storage', updatePassFromStorage);
+            window.removeEventListener('focus', updatePassFromStorage);
+        };
+    }, []);
 
     // Countdown timer untuk fitur lockout (rate limiting)
     useEffect(() => {
@@ -88,11 +112,11 @@ export default function Login({ onNavigate }) {
         } else if (token) {
             // Save temporary token to allow authApi to attach it in header
             localStorage.setItem('auth_token', token);
-            
+
             authApi.me().then(res => {
                 const user = res.data.user;
                 auth.saveLogin(token, user);
-                
+
                 if (user.role === 'admin') {
                     onNavigate('/admin/dashboard');
                 } else {
@@ -107,7 +131,7 @@ export default function Login({ onNavigate }) {
                     confirmButtonColor: '#398FA7'
                 });
             });
-            
+
             window.history.replaceState({}, document.title, window.location.pathname);
         }
     }, [onNavigate]);
@@ -129,12 +153,13 @@ export default function Login({ onNavigate }) {
                 onNavigate('/peserta/dashboard');
             }
         } catch (err) {
-            if (err.response?.status === 429 && err.response?.data?.remaining) {
-                setLockoutCooldown(err.response.data.remaining);
+            if (err.response?.status === 429) {
+                const remainingSec = err.response?.data?.remaining || 30;
+                setLockoutCooldown(remainingSec);
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Akun Terkunci Sementara',
-                    text: `Terlalu banyak percobaan gagal. Silakan tunggu ${err.response.data.remaining} detik sebelum mencoba lagi.`,
+                    title: 'Percobaan Login Dibatasi',
+                    text: `Terlalu banyak percobaan login berturut-turut demi keamanan. Silakan tunggu ${remainingSec} detik sebelum mencoba lagi.`,
                     confirmButtonColor: '#398FA7'
                 });
                 return;
@@ -154,7 +179,7 @@ export default function Login({ onNavigate }) {
                 });
                 return;
             }
-            
+
             Swal.fire({
                 icon: 'error',
                 title: 'Login Gagal',
@@ -171,11 +196,24 @@ export default function Login({ onNavigate }) {
         window.location.href = '/auth/google/redirect';
     };
 
+    const handleFillAdmin = () => {
+        const latestPass = localStorage.getItem('admin_updated_password') || adminPassword || 'admin123';
+        setFormData({
+            email: 'admin@mindmetrics.com',
+            password: latestPass
+        });
+    };
+
     return (
         <div className="auth-page-bg">
             <main className="auth-card-wrapper">
                 {/* Hanging Circular Badge */}
-                <div className="auth-badge-container">
+                <motion.div
+                    initial={{ y: -50, opacity: 0, rotate: -5 }}
+                    animate={{ y: 0, opacity: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                    className="auth-badge-container"
+                >
                     <div className="auth-badge">
                         <img
                             src="/Assets/LOGO.png"
@@ -184,24 +222,47 @@ export default function Login({ onNavigate }) {
                         />
                         <span className="auth-badge-title">Mind Metrics</span>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Main Auth Card */}
-                <div className="auth-card">
-                    {/* Left Panel: Illustration */}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 30 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                    className="auth-card"
+                >
+                    {/* Left Panel: Illustration & Interactive Characters */}
                     <div className="auth-left-panel">
-                        <div className="auth-know-yourself">
-                            <span className="text-xl">🧠</span>
+                        <motion.div
+                            initial={{ opacity: 0, y: -10, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ delay: 0.3, duration: 0.5 }}
+                            className="auth-know-yourself-badge"
+                        >
+                            <motion.span
+                                animate={{ y: [-2, 2, -2], rotate: [0, 10, -10, 0] }}
+                                transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                                className="text-lg inline-block"
+                            >
+                                🧠
+                            </motion.span>
                             <span className="auth-know-yourself-text">Know Yourself</span>
-                        </div>
-                        <div className="auth-characters">
-                            <img src="/Assets/Prempuan.png" alt="Perempuan" className="auth-character-img" />
-                            <img src="/Assets/Laki-laki.png" alt="Laki-laki" className="auth-character-img" />
-                        </div>
+                            <svg className="w-4 h-4 text-[#398FA7] ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+                            </svg>
+                        </motion.div>
+
+                        {/* Live Interactive Characters */}
+                        <AuthCharacters />
                     </div>
 
                     {/* Right Panel: Login Form */}
-                    <div className="auth-right-panel">
+                    <motion.div
+                        initial={{ opacity: 0, x: 25 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+                        className="auth-right-panel"
+                    >
                         <h1 className="auth-title">
                             SELAMAT DATANG DI MIND<br className="hidden md:inline" /> METRICS
                         </h1>
@@ -273,19 +334,29 @@ export default function Login({ onNavigate }) {
 
                             {/* Action Buttons */}
                             <div className="auth-actions">
-                                <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="auth-btn-back">
+                                <motion.a
+                                    href="/"
+                                    onClick={(e) => { e.preventDefault(); navigate('/'); }}
+                                    whileHover={{ scale: 1.05, y: -2 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="auth-btn-back"
+                                >
                                     Kembali
-                                </a>
-                                <button 
-                                    type="submit" 
-                                    className={`auth-btn-submit ${lockoutCooldown > 0 ? 'bg-red-500 cursor-not-allowed' : ''}`} 
+                                </motion.a>
+                                <motion.button
+                                    type="submit"
+                                    whileHover={{ scale: 1.05, y: -2 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className={`auth-btn-submit ${lockoutCooldown > 0 ? 'bg-red-500 cursor-not-allowed' : ''}`}
                                     disabled={loading || lockoutCooldown > 0}
                                 >
-                                    {lockoutCooldown > 0 
-                                        ? `Terkunci (${lockoutCooldown}s)` 
+                                    {lockoutCooldown > 0
+                                        ? `Terkunci (${lockoutCooldown}s)`
                                         : (loading ? 'Memproses...' : 'Masuk')
                                     }
-                                </button>
+                                </motion.button>
                             </div>
 
                             <div className="flex items-center my-3">
@@ -316,8 +387,41 @@ export default function Login({ onNavigate }) {
                                 )}
                             </button>
                         </form>
+                    </motion.div>
+                </motion.div>
+
+                {/* Admin Demo Credentials Quick Fill Banner (Outside Auth Card & Fully Responsive) */}
+                <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4, duration: 0.6 }}
+                    className="mt-4 p-3 sm:p-3.5 bg-white/90 backdrop-blur-md border border-[#BDE8F1] rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left"
+                >
+                    <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-2.5 text-xs text-[#0d283e]">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#5BBAD1] to-[#398FA7] text-white flex items-center justify-center text-sm shrink-0 shadow-xs font-bold">
+                            🔑
+                        </div>
+                        <div>
+                            <p className="font-bold text-[#0d283e] text-xs sm:text-sm">
+                                Informasi Login Admin :
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-[#1e5868] font-medium mt-0.5">
+                                Email: <span className="font-bold text-[#0d283e] bg-[#E8F8FA] px-1.5 py-0.5 rounded border border-[#C5EEF5] select-all">admin@mindmetrics.com</span> | Password: <span className="font-bold text-[#0d283e] bg-[#E8F8FA] px-1.5 py-0.5 rounded border border-[#C5EEF5] select-all">{adminPassword}</span>
+                            </p>
+                        </div>
                     </div>
-                </div>
+                    <div className="flex items-center shrink-0 w-full sm:w-auto justify-center">
+                        <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.05, y: -1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleFillAdmin}
+                            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#5BBAD1] to-[#398FA7] text-white font-bold text-xs rounded-full shadow-xs hover:shadow-md transition-all cursor-pointer whitespace-nowrap border border-white/30"
+                        >
+                            Auto-Fill Admin
+                        </motion.button>
+                    </div>
+                </motion.div>
             </main>
 
             <Footer />

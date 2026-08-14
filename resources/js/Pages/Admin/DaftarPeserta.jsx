@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import AdminLayout from '../../Component/Admin/AdminLayout';
 import '../../../css/Admin/DaftarPeserta.css';
 
@@ -17,31 +18,49 @@ const profileColorMap = {
     C: '#76B976',
 };
 
+import { adminApi } from '../../services/api';
+
 export default function DaftarPeserta({ onNavigate }) {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterProfile, setFilterProfile] = useState('semua');
     const [filterStatus, setFilterStatus] = useState('semua');
     const [selectedParticipant, setSelectedParticipant] = useState(null);
+    const [historyModalParticipant, setHistoryModalParticipant] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
+    
+    const [participants, setParticipants] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchParticipants = async () => {
+        try {
+            const res = await adminApi.getParticipants({
+                search: searchTerm,
+                profile: filterProfile,
+                status: filterStatus
+            });
+            setParticipants(res.data?.participants || []);
+        } catch (err) {
+            console.error('Failed to fetch participants:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Debounce search and refetch when filters change
+    useEffect(() => {
+        setLoading(true);
+        const timer = setTimeout(() => {
+            fetchParticipants();
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [searchTerm, filterProfile, filterStatus]);
 
     // Data peserta dummy (sesuai contoh desain & data riil)
-    const initialParticipants = [
-        { id: 1, name: 'Nadine Maulia', email: 'nadine@email.com', status: 'Selesai Tes', profile: ['I', 'S'], date: '09/08/2026' },
-        { id: 2, name: 'Aryanto Pratama', email: 'arya@email.com', status: 'Belum Tes', profile: [], date: '-------' },
-        { id: 3, name: 'Nadine Maulia', email: 'nadine@email.com', status: 'Selesai Tes', profile: ['I', 'S'], date: '09/08/2026' },
-        { id: 4, name: 'Aryanto Pratama', email: 'arya@email.com', status: 'Belum Tes', profile: [], date: '-------' },
-        { id: 5, name: 'Nadine Maulia', email: 'nadine@email.com', status: 'Selesai Tes', profile: ['I', 'S'], date: '09/08/2026' },
-        { id: 6, name: 'Aryanto Pratama', email: 'arya@email.com', status: 'Belum Tes', profile: [], date: '-------' },
-    ];
-
-    // Filter Logic
-    const filteredParticipants = initialParticipants.filter(p => {
-        const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                              p.email.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesProfile = filterProfile === 'semua' || p.profile.includes(filterProfile.toUpperCase());
-        const matchesStatus = filterStatus === 'semua' || p.status === filterStatus;
-        return matchesSearch && matchesProfile && matchesStatus;
-    });
+    // We are now using real state: `participants`
+    
+    // The filtering is actually done in backend now based on the query params above, 
+    // but just to be safe if anything leaks we can map participants directly.
+    const filteredParticipants = participants;
 
     return (
         <AdminLayout currentPath="/admin/peserta" activeTab="peserta" onNavigate={onNavigate}>
@@ -165,7 +184,13 @@ export default function DaftarPeserta({ onNavigate }) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredParticipants.length > 0 ? (
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#64748B' }}>
+                                            Memuat data peserta...
+                                        </td>
+                                    </tr>
+                                ) : filteredParticipants.length > 0 ? (
                                     filteredParticipants.map((row) => {
                                         const isCompleted = row.status === 'Selesai Tes';
                                         return (
@@ -173,9 +198,16 @@ export default function DaftarPeserta({ onNavigate }) {
                                                 <td className="col-name">{row.name}</td>
                                                 <td className="col-email">{row.email}</td>
                                                 <td className="col-status">
-                                                    <span className={`status-pill ${isCompleted ? 'status-pill-completed' : 'status-pill-pending'}`}>
-                                                        {row.status}
-                                                    </span>
+                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                        <span className={`status-pill ${isCompleted ? 'status-pill-completed' : 'status-pill-pending'}`}>
+                                                            {row.status}
+                                                        </span>
+                                                        {isCompleted && row.test_count > 1 && (
+                                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F8FA] text-[#1e5868] border border-[#BDE8F1]" title={`Peserta ini telah mengikuti tes sebanyak ${row.test_count} kali`}>
+                                                                {row.test_count}x Tes
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </td>
                                                 <td className="col-profile">
                                                     {Array.isArray(row.profile) && row.profile.length > 0 ? (
@@ -197,16 +229,18 @@ export default function DaftarPeserta({ onNavigate }) {
                                                         type="button"
                                                         className="btn-action-lihat"
                                                         onClick={() => {
-                                                            if (row.status === 'Selesai Tes') {
-                                                                if (onNavigate) {
-                                                                    onNavigate('/admin/hasil-pdf', { participant: row });
+                                                            if (isCompleted) {
+                                                                if (row.all_results && row.all_results.length > 1) {
+                                                                    setHistoryModalParticipant(row);
+                                                                } else if (onNavigate) {
+                                                                    onNavigate('/admin/hasil-pdf?userId=' + row.id + '&resultId=' + (row.result_id || '') + '&name=' + encodeURIComponent(row.name), { participant: row });
                                                                 }
                                                             } else {
                                                                 setSelectedParticipant(row);
                                                             }
                                                         }}
                                                     >
-                                                        Lihat
+                                                        {isCompleted && row.test_count > 1 ? 'Lihat Riwayat' : 'Lihat'}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -274,104 +308,251 @@ export default function DaftarPeserta({ onNavigate }) {
                 </div>
             </div>
 
-            {/* Modal Detail Peserta Belum Tes (Matching Design Screenshot) */}
-            {selectedParticipant && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        backgroundColor: 'rgba(15, 23, 42, 0.45)',
-                        backdropFilter: 'blur(4px)',
-                        zIndex: 9999,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '16px'
-                    }}
-                    onClick={() => setSelectedParticipant(null)}
-                >
-                    <div
+            {/* Modal Detail Peserta Belum Tes */}
+            <AnimatePresence>
+                {selectedParticipant && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         style={{
-                            backgroundColor: '#ffffff',
-                            borderRadius: '28px',
-                            padding: '36px 28px',
-                            maxWidth: '340px',
-                            width: '100%',
-                            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.2)',
-                            textAlign: 'center'
+                            position: 'fixed',
+                            inset: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                            backdropFilter: 'blur(4px)',
+                            zIndex: 9999,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '16px'
                         }}
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={() => setSelectedParticipant(null)}
                     >
-                        {/* Top Icon Circle (X in Dark Cyan Circle) */}
-                        <div
+                        <motion.div
+                            initial={{ scale: 0.85, y: 20, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.85, y: 20, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 340, damping: 25 }}
                             style={{
-                                width: '68px',
-                                height: '68px',
-                                borderRadius: '50%',
-                                border: '4px solid #2B7A9E',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                margin: '0 auto 18px'
+                                backgroundColor: '#ffffff',
+                                borderRadius: '28px',
+                                padding: '36px 28px',
+                                maxWidth: '340px',
+                                width: '100%',
+                                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.2)',
+                                textAlign: 'center',
+                                position: 'relative',
+                                overflow: 'hidden'
                             }}
+                            onClick={(e) => e.stopPropagation()}
                         >
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2B7A9E" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                        </div>
+                            {/* Background Soft Glow */}
+                            <div className="absolute -top-16 -right-16 w-36 h-36 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                        {/* Participant Name */}
-                        <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#132D46', margin: '0 0 16px 0', letterSpacing: '-0.3px' }}>
-                            {selectedParticipant.name}
-                        </h3>
-
-                        {/* Status Label & Badge Pill */}
-                        <div style={{ marginBottom: '16px' }}>
-                            <p style={{ fontSize: '14px', fontWeight: '700', color: '#132D46', margin: '0 0 8px 0' }}>
-                                Status Asesmen
-                            </p>
-                            <span
-                                style={{
-                                    backgroundColor: '#DB6C6C',
-                                    color: '#ffffff',
-                                    padding: '5px 22px',
-                                    borderRadius: '50px',
-                                    fontSize: '13px',
-                                    fontWeight: '700',
-                                    display: 'inline-block'
-                                }}
+                            {/* Top Close Button */}
+                            <button
+                                type="button"
+                                onClick={() => setSelectedParticipant(null)}
+                                className="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+                                title="Tutup"
                             >
-                                Belum Tes
-                            </span>
-                        </div>
+                                ✕
+                            </button>
 
-                        {/* Description Text */}
-                        <p style={{ fontSize: '14px', color: '#475569', margin: '0 0 28px 0', lineHeight: '1.4' }}>
-                            Peserta belum menyelesaikan asesmen DISC.
-                        </p>
+                            {/* MetricBot Mascot (Replacing the X Icon) */}
+                            <motion.div 
+                                initial={{ y: 15, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                                className="w-24 h-24 mb-4 mx-auto overflow-hidden rounded-full border-4 border-slate-50 shadow-md bg-slate-50"
+                            >
+                                <img 
+                                    src="/Assets/mascot_metricbot.jpg" 
+                                    alt="MetricBot" 
+                                    className="w-full h-full object-cover object-top"
+                                />
+                            </motion.div>
 
-                        {/* Action Button Oke */}
-                        <button
-                            type="button"
+                            {/* Participant Name */}
+                            <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#132D46', margin: '0 0 16px 0', letterSpacing: '-0.3px' }}>
+                                {selectedParticipant.name}
+                            </h3>
+
+                            {/* Status Label & Badge Pill */}
+                            <div style={{ marginBottom: '16px' }}>
+                                <p style={{ fontSize: '14px', fontWeight: '700', color: '#132D46', margin: '0 0 8px 0' }}>
+                                    Status Asesmen
+                                </p>
+                                <motion.span
+                                    initial={{ scale: 0.8 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                                    style={{
+                                        backgroundColor: '#DB6C6C',
+                                        color: '#ffffff',
+                                        padding: '5px 22px',
+                                        borderRadius: '50px',
+                                        fontSize: '13px',
+                                        fontWeight: '700',
+                                        display: 'inline-block'
+                                    }}
+                                >
+                                    Belum Tes
+                                </motion.span>
+                            </div>
+
+                            {/* Description Text */}
+                            <p style={{ fontSize: '14px', color: '#475569', margin: '0 0 28px 0', lineHeight: '1.4' }}>
+                                Peserta belum menyelesaikan asesmen DISC.
+                            </p>
+
+                            {/* Action Button Oke */}
+                            <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                type="button"
+                                style={{
+                                    background: 'linear-gradient(135deg, #4caac4 0%, #257393 100%)',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '50px',
+                                    padding: '10px 44px',
+                                    fontSize: '15px',
+                                    fontWeight: '700',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 4px 14px rgba(43, 122, 158, 0.3)'
+                                }}
+                                onClick={() => setSelectedParticipant(null)}
+                            >
+                                Oke
+                            </motion.button>
+                        </motion.div>
+                    </motion.div>
+                )}
+
+                {/* Modal Select Riwayat Tes (Jika peserta melakukan tes > 1x) */}
+                {historyModalParticipant && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        style={{
+                            position: 'fixed',
+                            inset: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                            backdropFilter: 'blur(4px)',
+                            zIndex: 9999,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '16px'
+                        }}
+                        onClick={() => setHistoryModalParticipant(null)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.85, y: 20, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.85, y: 20, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 340, damping: 25 }}
                             style={{
-                                backgroundColor: '#2B7A9E',
-                                color: '#ffffff',
-                                border: 'none',
-                                borderRadius: '50px',
-                                padding: '10px 44px',
-                                fontSize: '15px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                boxShadow: '0 4px 14px rgba(43, 122, 158, 0.3)'
+                                backgroundColor: '#ffffff',
+                                borderRadius: '28px',
+                                padding: '28px 24px',
+                                maxWidth: '440px',
+                                width: '100%',
+                                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.2)',
+                                position: 'relative',
+                                overflow: 'hidden'
                             }}
-                            onClick={() => setSelectedParticipant(null)}
+                            onClick={(e) => e.stopPropagation()}
                         >
-                            Oke
-                        </button>
-                    </div>
-                </div>
-            )}
+                            <button
+                                type="button"
+                                onClick={() => setHistoryModalParticipant(null)}
+                                className="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+                                title="Tutup"
+                            >
+                                ✕
+                            </button>
+
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#5BBAD1] to-[#398FA7] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                                    📋
+                                </div>
+                                <div>
+                                    <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#132D46', margin: 0 }}>
+                                        {historyModalParticipant.name}
+                                    </h3>
+                                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                        Riwayat Pengerjaan Tes ({historyModalParticipant.test_count}x Asesmen)
+                                    </p>
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-slate-600 mb-3.5 leading-relaxed font-medium">
+                                Pilih riwayat pengerjaan tes yang ingin Anda lihat atau cetak ke PDF:
+                            </p>
+
+                            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+                                {historyModalParticipant.all_results?.map((resItem, idx) => {
+                                    const isLatest = idx === historyModalParticipant.all_results.length - 1;
+                                    return (
+                                        <div
+                                            key={resItem.id}
+                                            className="p-3 rounded-xl border border-slate-200 hover:border-[#398FA7] bg-slate-50/70 hover:bg-cyan-50/40 transition-all flex items-center justify-between gap-3"
+                                        >
+                                            <div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-extrabold text-xs text-[#0d283e]">
+                                                        {resItem.test_number}
+                                                    </span>
+                                                    {isLatest && (
+                                                        <span className="px-2 py-0.2 rounded-full text-[9px] font-black bg-emerald-100 text-emerald-700">
+                                                            Terbaru
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
+                                                    <span>📅 {resItem.date}</span>
+                                                    <span>•</span>
+                                                    <span className="font-bold text-[#398FA7]">
+                                                        {resItem.profile?.join(' • ')}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setHistoryModalParticipant(null);
+                                                    if (onNavigate) {
+                                                        onNavigate('/admin/hasil-pdf?userId=' + historyModalParticipant.id + '&resultId=' + resItem.id + '&name=' + encodeURIComponent(historyModalParticipant.name), {
+                                                            participant: {
+                                                                ...historyModalParticipant,
+                                                                result_id: resItem.id,
+                                                                profile: resItem.profile,
+                                                                profile_name: resItem.profile_name,
+                                                                date: resItem.date,
+                                                                percent_d: resItem.percent_d,
+                                                                percent_i: resItem.percent_i,
+                                                                percent_s: resItem.percent_s,
+                                                                percent_c: resItem.percent_c,
+                                                            }
+                                                        });
+                                                    }
+                                                }}
+                                                className="px-3.5 py-1.5 bg-[#398FA7] hover:bg-[#257393] text-white text-xs font-bold rounded-full shadow-xs transition-colors shrink-0 cursor-pointer"
+                                            >
+                                                Lihat PDF
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </AdminLayout>
     );
 }

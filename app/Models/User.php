@@ -10,7 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'google_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'google_id', 'avatar', 'original_avatar', 'last_login_at', 'last_login_ip', 'last_login_user_agent'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -26,13 +26,19 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'last_login_at'     => 'datetime',
+            'password'          => 'hashed',
         ];
     }
 
     public function otpCodes()
     {
         return $this->hasMany(OtpCode::class);
+    }
+
+    public function discResults()
+    {
+        return $this->hasMany(DiscResult::class);
     }
 
     public function isAdmin(): bool

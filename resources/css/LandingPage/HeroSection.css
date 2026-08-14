@@ -150,13 +150,87 @@
 /* Animations */
 @keyframes floatSlow {
     0%, 100% {
-        transform: translateY(0px);
+        transform: translateY(0px) rotate(33.74deg);
     }
     50% {
-        transform: translateY(-8px);
+        transform: translateY(-10px) rotate(37deg);
+    }
+}
+
+@keyframes floatReverse {
+    0%, 100% {
+        transform: translateY(0px) rotate(33.74deg) scale(1);
+    }
+    50% {
+        transform: translateY(8px) rotate(30deg) scale(1.08);
     }
 }
 
 .animate-float {
     animation: floatSlow 4s ease-in-out infinite;
 }
+
+.animate-float-reverse {
+    animation: floatReverse 4.5s ease-in-out infinite;
+}
+
+/* Hero Button Shimmer Effect */
+.hero-btn-register {
+    position: relative;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 100%;
+    letter-spacing: 0.2px;
+}
+
+.hero-btn-register::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.6) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(25deg);
+    animation: btnShimmer 4s ease-in-out infinite;
+}
+
+@keyframes btnShimmer {
+    0%, 70% {
+        left: -60%;
+    }
+    100% {
+        left: 140%;
+    }
+}
+
+@keyframes ellipseBreath {
+    0%, 100% {
+        transform: scale(1) translateY(0);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1.03) translateY(-6px);
+        opacity: 1;
+    }
+}
+
+.hero-ellipse-1 {
+    animation: ellipseBreath 8s ease-in-out infinite;
+}
+
+.hero-ellipse-2 {
+    animation: ellipseBreath 10s ease-in-out infinite 2s;
+}
+
+.hero-ellipse-3 {
+    animation: ellipseBreath 7s ease-in-out infinite 1s;
+}
+

@@ -1,11 +1,12 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import '../../../css/Admin/DiscDistributionChart.css';
 
 export default function DiscDistributionChart({ data = { d: 34, i: 28, s: 21, c: 17 } }) {
     // Total percentages sum to 100
     const total = (data.d + data.i + data.s + data.c) || 100;
 
-    // Colors matching screenshot
+    // Colors matching theme
     const colors = {
         d: '#D55353', // Red/Coral
         i: '#E5BD45', // Yellow/Gold
@@ -36,7 +37,13 @@ export default function DiscDistributionChart({ data = { d: 34, i: 28, s: 21, c:
     });
 
     return (
-        <div className="admin-chart-card">
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.2 }}
+            whileHover={{ y: -4, boxShadow: '0 12px 28px rgba(37, 115, 147, 0.12)' }}
+            className="admin-chart-card transition-all"
+        >
             <h3 className="admin-chart-title">DISTRIBUSI DISC</h3>
             <div className="admin-chart-body">
                 <div className="admin-donut-wrapper">
@@ -64,7 +71,7 @@ export default function DiscDistributionChart({ data = { d: 34, i: 28, s: 21, c:
                                 strokeDasharray={seg.strokeDasharray}
                                 strokeDashoffset={seg.strokeDashoffset}
                                 transform="rotate(-90 70 70)"
-                                style={{ transition: 'stroke-dasharray 0.5s ease' }}
+                                style={{ transition: 'stroke-dasharray 0.8s ease-in-out' }}
                             />
                         ))}
                     </svg>
@@ -72,24 +79,24 @@ export default function DiscDistributionChart({ data = { d: 34, i: 28, s: 21, c:
 
                 {/* Legend Section */}
                 <div className="admin-disc-legend-grid">
-                    <div className="admin-disc-legend-item" style={{ color: colors.d }}>
+                    <div className="admin-disc-legend-item cursor-pointer hover:scale-105 transition-transform" style={{ color: colors.d }}>
                         <span className="legend-letter">D</span>
                         <span className="legend-percent">{data.d}%</span>
                     </div>
-                    <div className="admin-disc-legend-item" style={{ color: colors.i }}>
+                    <div className="admin-disc-legend-item cursor-pointer hover:scale-105 transition-transform" style={{ color: colors.i }}>
                         <span className="legend-letter">I</span>
                         <span className="legend-percent">{data.i}%</span>
                     </div>
-                    <div className="admin-disc-legend-item" style={{ color: colors.s }}>
+                    <div className="admin-disc-legend-item cursor-pointer hover:scale-105 transition-transform" style={{ color: colors.s }}>
                         <span className="legend-letter">S</span>
                         <span className="legend-percent">{data.s}%</span>
                     </div>
-                    <div className="admin-disc-legend-item" style={{ color: colors.c }}>
+                    <div className="admin-disc-legend-item cursor-pointer hover:scale-105 transition-transform" style={{ color: colors.c }}>
                         <span className="legend-letter">C</span>
                         <span className="legend-percent">{data.c}%</span>
                     </div>
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 }

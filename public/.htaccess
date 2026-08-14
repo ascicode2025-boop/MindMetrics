@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Block access to hidden files and sensitive configuration files
+    RedirectMatch 404 "(?:^|/)\.(?:env|git|htaccess|project|user\.ini|editorconfig|eslintrc|gitignore)"
+    RedirectMatch 404 "(?:^|/)(?:composer\.json|composer\.lock|package\.json|package-lock\.json|artisan)"
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

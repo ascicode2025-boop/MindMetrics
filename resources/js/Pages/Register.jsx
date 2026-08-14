@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import '../../css/Register.css';
 import Footer from '../Component/Footer';
+import AuthCharacters from '../Component/AuthCharacters';
 import { authApi } from '../services/api';
 import Swal from 'sweetalert2';
 import ReCAPTCHA from "react-google-recaptcha";
@@ -66,6 +68,20 @@ export default function Register({ onNavigate }) {
         setLoading(true);
         setErrors({});
 
+        // Validasi Nama Lengkap: Tidak boleh mengandung angka atau karakter simbol
+        const nameRegex = /^[a-zA-Z\s]+$/;
+        if (!nameRegex.test(formData.name.trim())) {
+            setErrors({ name: ['Nama lengkap tidak boleh mengandung angka atau karakter simbol.'] });
+            Swal.fire({
+                icon: 'error',
+                title: 'Format Nama Salah!',
+                text: 'Nama lengkap tidak boleh mengandung angka atau karakter simbol. Harap hanya gunakan huruf dan spasi.',
+                confirmButtonColor: '#398FA7'
+            });
+            setLoading(false);
+            return;
+        }
+
         const recaptchaToken = recaptchaRef.current?.getValue();
         if (!recaptchaToken) {
             setErrors({ 'g-recaptcha-response': ['Harap selesaikan reCAPTCHA terlebih dahulu.'] });
@@ -84,7 +100,11 @@ export default function Register({ onNavigate }) {
                 text: 'Registrasi berhasil! Silahkan cek email untuk kode OTP.',
                 confirmButtonColor: '#398FA7'
             }).then(() => {
-                onNavigate('/verify-otp', { email: formData.email, type: 'email_verification' });
+                if (onNavigate) {
+                    onNavigate('/verify-otp', { email: formData.email, type: 'email_verification' });
+                } else {
+                    navigate('/verify-otp');
+                }
             });
             
         } catch (err) {
@@ -122,15 +142,24 @@ export default function Register({ onNavigate }) {
     };
 
     const navigate = (path) => {
-        window.history.pushState({}, '', path);
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        if (onNavigate) {
+            onNavigate(path);
+        } else {
+            window.history.pushState({}, '', path);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+        }
     };
 
     return (
         <div className="auth-page-bg">
             <main className="auth-card-wrapper">
                 {/* Hanging Circular Badge */}
-                <div className="auth-badge-container">
+                <motion.div 
+                    initial={{ y: -50, opacity: 0, rotate: -5 }}
+                    animate={{ y: 0, opacity: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                    className="auth-badge-container"
+                >
                     <div className="auth-badge">
                         <img
                             src="/Assets/LOGO.png"
@@ -139,31 +168,54 @@ export default function Register({ onNavigate }) {
                         />
                         <span className="auth-badge-title">Mind Metrics</span>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Main Auth Card */}
-                <div className="auth-card">
-                    {/* Left Panel: Illustration */}
+                <motion.div 
+                    initial={{ opacity: 0, scale: 0.95, y: 30 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                    className="auth-card"
+                >
+                    {/* Left Panel: Illustration & Interactive Characters */}
                     <div className="auth-left-panel">
-                        <div className="auth-know-yourself">
-                            <span className="text-xl">🧠</span>
+                        <motion.div 
+                            initial={{ opacity: 0, y: -10, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ delay: 0.3, duration: 0.5 }}
+                            className="auth-know-yourself-badge"
+                        >
+                            <motion.span 
+                                animate={{ y: [-2, 2, -2], rotate: [0, 10, -10, 0] }}
+                                transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                                className="text-lg inline-block"
+                            >
+                                🧠
+                            </motion.span>
                             <span className="auth-know-yourself-text">Know Yourself</span>
-                        </div>
-                        <div className="auth-characters">
-                            <img src="/Assets/Prempuan.png" alt="Perempuan" className="auth-character-img" />
-                            <img src="/Assets/Laki-laki.png" alt="Laki-laki" className="auth-character-img" />
-                        </div>
+                            <svg className="w-4 h-4 text-[#398FA7] ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+                            </svg>
+                        </motion.div>
+                        
+                        {/* Live Interactive Characters */}
+                        <AuthCharacters />
                     </div>
 
                     {/* Right Panel: Register Form */}
-                    <div className="auth-right-panel">
+                    <motion.div 
+                        initial={{ opacity: 0, x: 25 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+                        className="auth-right-panel"
+                    >
                         <h1 className="auth-title">HAI, DAFTARKAN DIRIMU DISINI</h1>
                         <p className="auth-subtitle">Silahkan simpan datamu</p>
 
                         <form onSubmit={handleSubmit} className="space-y-3.5">
-                            {/* Field: Nama */}
+                            {/* Field: Nama Lengkap */}
                             <div>
-                                <label className="auth-label" htmlFor="nama">Nama</label>
+                                <label className="auth-label" htmlFor="nama">Nama Lengkap</label>
                                 <div className="auth-input-wrapper">
                                     <input
                                         type="text"
@@ -171,7 +223,7 @@ export default function Register({ onNavigate }) {
                                         name="name"
                                         value={formData.name}
                                         onChange={handleChange}
-                                        placeholder="Masukkan Nama..."
+                                        placeholder="Masukkan Nama Lengkap..."
                                         className={`auth-input ${errors.name ? 'auth-input-error' : ''}`}
                                         required
                                     />
@@ -257,18 +309,47 @@ export default function Register({ onNavigate }) {
                                 {errors['g-recaptcha-response'] && <p className="auth-field-error mt-2">{errors['g-recaptcha-response'][0]}</p>}
                             </div>
 
+                            {/* Prompt: Sudah Punya Akun */}
+                            <p className="auth-register-prompt text-center my-2">
+                                Sudah Punya Akun?{' '}
+                                <a
+                                    href="/login"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        navigate('/login');
+                                    }}
+                                    className="auth-register-link font-bold text-[#398FA7] hover:underline"
+                                >
+                                    Masuk Disini
+                                </a>
+                            </p>
+
                             {/* Action Buttons */}
                             <div className="auth-actions">
-                                <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="auth-btn-back">
+                                <motion.a 
+                                    href="/" 
+                                    onClick={(e) => { e.preventDefault(); navigate('/'); }} 
+                                    whileHover={{ scale: 1.05, y: -2 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="auth-btn-back"
+                                >
                                     Kembali
-                                </a>
-                                <button type="submit" className="auth-btn-submit" disabled={loading}>
+                                </motion.a>
+                                <motion.button 
+                                    type="submit" 
+                                    whileHover={{ scale: 1.05, y: -2 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="auth-btn-submit" 
+                                    disabled={loading}
+                                >
                                     {loading ? 'Mendaftar...' : 'Daftar'}
-                                </button>
+                                </motion.button>
                             </div>
                         </form>
-                    </div>
-                </div>
+                    </motion.div>
+                </motion.div>
             </main>
 
             <Footer />

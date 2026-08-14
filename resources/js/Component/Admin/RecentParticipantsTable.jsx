@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import '../../../css/Admin/RecentParticipantsTable.css';
 
 const profileColorMap = {
@@ -16,17 +17,24 @@ export default function RecentParticipantsTable({
     onViewAll
 }) {
     return (
-        <div className="admin-table-card">
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.35 }}
+            className="admin-table-card shadow-sm hover:shadow-md transition-all"
+        >
             {/* Table Card Header */}
             <div className="admin-table-header">
-                <h3 className="admin-table-title">Daftar Peserta</h3>
-                <button
+                <h3 className="admin-table-title">Daftar Peserta Baru</h3>
+                <motion.button
                     type="button"
-                    className="admin-view-all-btn"
+                    whileHover={{ scale: 1.05, x: 2 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="admin-view-all-btn cursor-pointer"
                     onClick={onViewAll}
                 >
                     Lihat Semua <span className="btn-arrow">❯</span>
-                </button>
+                </motion.button>
             </div>
 
             <div className="admin-table-divider" />
@@ -43,37 +51,52 @@ export default function RecentParticipantsTable({
                         </tr>
                     </thead>
                     <tbody>
-                        {participants.map((row) => {
-                            const isCompleted = row.status === 'Selesai Tes';
-                            return (
-                                <tr key={row.id}>
-                                    <td className="col-name">{row.name}</td>
-                                    <td className="col-status">
-                                        <span className={`status-badge ${isCompleted ? 'badge-completed' : 'badge-pending'}`}>
-                                            {row.status}
-                                        </span>
-                                    </td>
-                                    <td className="col-profile">
-                                        {Array.isArray(row.profile) && row.profile.length > 0 ? (
-                                            row.profile.map((p, idx) => (
-                                                <React.Fragment key={idx}>
-                                                    <span style={{ color: profileColorMap[p] || '#1E293B', fontWeight: 800 }}>
-                                                        {p}
-                                                    </span>
-                                                    {idx < row.profile.length - 1 && <span className="profile-dot"> • </span>}
-                                                </React.Fragment>
-                                            ))
-                                        ) : (
-                                            <span style={{ color: '#94A3B8' }}>-</span>
-                                        )}
-                                    </td>
-                                    <td className="col-date">{row.date}</td>
-                                </tr>
-                            );
-                        })}
+                        {participants.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" className="text-center py-6 text-slate-400 text-xs font-semibold">
+                                    Belum ada data peserta yang terdaftar.
+                                </td>
+                            </tr>
+                        ) : (
+                            participants.map((row, idx) => {
+                                const isCompleted = row.status === 'Selesai Tes';
+                                return (
+                                    <motion.tr
+                                        key={row.id || idx}
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ duration: 0.3, delay: 0.05 * idx }}
+                                        whileHover={{ backgroundColor: '#F8FAFC' }}
+                                        className="transition-colors"
+                                    >
+                                        <td className="col-name font-bold text-slate-800">{row.name}</td>
+                                        <td className="col-status">
+                                            <span className={`status-badge ${isCompleted ? 'badge-completed' : 'badge-pending'}`}>
+                                                {row.status}
+                                            </span>
+                                        </td>
+                                        <td className="col-profile">
+                                            {Array.isArray(row.profile) && row.profile.length > 0 ? (
+                                                row.profile.map((p, idxP) => (
+                                                    <React.Fragment key={idxP}>
+                                                        <span style={{ color: profileColorMap[p] || '#1E293B', fontWeight: 800 }}>
+                                                            {p}
+                                                        </span>
+                                                        {idxP < row.profile.length - 1 && <span className="profile-dot"> • </span>}
+                                                    </React.Fragment>
+                                                ))
+                                            ) : (
+                                                <span style={{ color: '#94A3B8' }}>-</span>
+                                            )}
+                                        </td>
+                                        <td className="col-date">{row.date}</td>
+                                    </motion.tr>
+                                );
+                            })
+                        )}
                     </tbody>
                 </table>
             </div>
-        </div>
+        </motion.div>
     );
 }

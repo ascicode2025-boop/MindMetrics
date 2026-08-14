@@ -1,11 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import '../../../css/Peserta/Navbar.css';
 import { auth, authApi } from '../../services/api';
+import CommandPaletteModal from './CommandPaletteModal';
 
-export default function Navbar({ activeTab = 'dasbor', onTabChange, onNavigate, onSearch }) {
+export default function Navbar({ activeTab = 'dasbor', onTabChange, onNavigate, onSearch, onOpenModal }) {
     const [searchQuery, setSearchQuery]         = useState('');
     const [showLogoutModal, setShowLogoutModal] = useState(false);
-    const user = auth.getUser();
+    const [showCmdPalette, setShowCmdPalette]   = useState(false);
+    const [user, setUser]                       = useState(auth.getUser());
+
+    useEffect(() => {
+        // Sync freshest user data (including avatar) from server on mount
+        const syncUser = async () => {
+            try {
+                if (auth.isAuthenticated()) {
+                    const res = await authApi.me();
+                    if (res.data?.user) {
+                        const freshUser = auth.updateUser(res.data.user);
+                        setUser(freshUser);
+                    }
+                }
+            } catch (err) {
+                // Ignore API sync errors
+            }
+        };
+
+        syncUser();
+
+        const handleUserUpdated = () => {
+            setUser(auth.getUser());
+        };
+        window.addEventListener('auth_user_updated', handleUserUpdated);
+
+        // Global keybinding Ctrl + K or Cmd + K for Command Palette
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setShowCmdPalette((prev) => !prev);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('auth_user_updated', handleUserUpdated);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, []);
 
     const handleSearchChange = (e) => {
         const val = e.target.value;
@@ -86,32 +127,45 @@ export default function Navbar({ activeTab = 'dasbor', onTabChange, onNavigate, 
 
                 {/* Right: Search & Profile & Logout */}
                 <div className="peserta-navbar-right">
-                    {/* Search Bar */}
-                    <div className="peserta-search-box">
-                        <svg className="peserta-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        <input 
-                            type="text" 
-                            className="peserta-search-input" 
-                            placeholder="Cari..." 
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                        />
-                    </div>
+                    {/* Command Palette Quick Trigger Button */}
+                    <button
+                        type="button"
+                        onClick={() => setShowCmdPalette(true)}
+                        className="peserta-search-box flex items-center justify-between gap-2 px-3 py-1.5 cursor-pointer hover:border-[#257393]/50 transition-all group"
+                        title="Perintah Cepat (Ctrl + K)"
+                    >
+                        <div className="flex items-center gap-2 text-slate-400 group-hover:text-[#257393] transition-colors">
+                            <svg className="peserta-search-icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            <span className="text-xs font-bold hidden sm:inline text-slate-400 group-hover:text-slate-700">Perintah cepat...</span>
+                        </div>
+                        <span className="text-[10px] font-extrabold text-slate-400 group-hover:text-[#257393] bg-slate-100 group-hover:bg-cyan-50 px-1.5 py-0.5 rounded border border-slate-200 group-hover:border-cyan-200 transition-all shrink-0">
+                            Ctrl K
+                        </span>
+                    </button>
 
-                    {/* Profile User Icon */}
+                    {/* Profile User Icon / Avatar Badge with Cyan Gradient Ring */}
                     <button 
                         type="button" 
-                        className="peserta-action-btn"
+                        className="peserta-action-btn overflow-hidden p-[2.5px] border-none bg-gradient-to-r from-[#4caac4] to-[#257393] flex items-center justify-center rounded-full transition-all cursor-pointer shadow-sm hover:scale-105 hover:shadow-md"
                         title={`Profil (${user?.name || 'Peserta'})`}
                         onClick={() => handleTabClick('profil', '/peserta/profil')}
                     >
-                        <svg width="24" height="24" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
-                            <path d="M42.7495 21.3748C42.7495 9.59727 33.1523 0 21.3748 0C9.59727 0 0 9.59727 0 21.3748C0 27.5734 2.67185 33.1523 6.90405 37.0638C6.90405 37.0852 6.90405 37.0852 6.88267 37.1066C7.09642 37.3203 7.35292 37.4913 7.56667 37.6837C7.69492 37.7906 7.80179 37.8975 7.93004 37.983C8.31478 38.3036 8.74228 38.6028 9.1484 38.9021L9.57589 39.2013C9.98201 39.4792 10.4095 39.7357 10.8584 39.9708C11.008 40.0563 11.179 40.1632 11.3286 40.2487C11.7561 40.4838 12.205 40.6975 12.6752 40.8899C12.8462 40.9754 13.0172 41.0609 13.1882 41.125C13.6585 41.3174 14.1287 41.4884 14.599 41.638C14.77 41.7022 14.941 41.7663 15.112 41.809C15.625 41.9587 16.1379 42.0869 16.6509 42.2152C16.8006 42.2579 16.9502 42.3007 17.1212 42.322C17.7197 42.4503 18.3182 42.5358 18.938 42.5999C19.0235 42.5999 19.109 42.6213 19.1945 42.6427C19.9213 42.7068 20.648 42.7495 21.3748 42.7495C22.1015 42.7495 22.8282 42.7068 23.5336 42.6427C23.6191 42.6427 23.7046 42.6213 23.7901 42.5999C24.41 42.5358 25.0085 42.4503 25.607 42.322C25.7566 42.3007 25.9062 42.2365 26.0772 42.2152C26.5902 42.0869 27.1246 41.98 27.6162 41.809C27.7872 41.7449 27.9582 41.6808 28.1292 41.638C28.5994 41.467 29.0911 41.3174 29.5399 41.125C29.7109 41.0609 29.8819 40.9754 30.0529 40.8899C30.5018 40.6975 30.9507 40.4838 31.3995 40.2487C31.5705 40.1632 31.7201 40.0563 31.8698 39.9708C32.2973 39.7143 32.7248 39.4792 33.1523 39.2013C33.3019 39.1158 33.4301 39.0089 33.5798 38.9021C34.0072 38.6028 34.4134 38.3036 34.7981 37.983C34.9264 37.8761 35.0332 37.7692 35.1615 37.6837C35.3966 37.4913 35.6317 37.299 35.8455 37.1066C35.8455 37.0852 35.8455 37.0852 35.8241 37.0638C40.0777 33.1523 42.7495 27.5734 42.7495 21.3748ZM31.9339 31.998C26.1413 28.1078 16.6509 28.1078 10.8156 31.998C9.87514 32.6179 9.10565 33.3446 8.46441 34.1355C5.09748 30.7418 3.20759 26.1553 3.20621 21.3748C3.20621 11.35 11.35 3.20621 21.3748 3.20621C31.3995 3.20621 39.5433 11.35 39.5433 21.3748C39.5433 26.3337 37.5341 30.8438 34.2851 34.1355C33.6653 33.3446 32.8744 32.6179 31.9339 31.998Z" fill="currentColor"/>
-                            <path d="M21.3749 10.5377C16.9503 10.5377 13.3594 14.1287 13.3594 18.5533C13.3594 22.8923 16.758 26.4192 21.268 26.5474H21.6528C23.7277 26.4792 25.6948 25.6071 27.1386 24.1154C28.5824 22.6238 29.3899 20.6293 29.3904 18.5533C29.3904 14.1287 25.7995 10.5377 21.3749 10.5377Z" fill="currentColor"/>
-                        </svg>
+                        <div className="w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center">
+                            {user?.avatar ? (
+                                <img 
+                                    src={user.avatar} 
+                                    alt={user.name || 'Peserta'} 
+                                    className="w-full h-full object-cover" 
+                                />
+                            ) : (
+                                <span className="font-extrabold text-xs text-[#257393] uppercase">
+                                    {user?.name ? user.name.charAt(0).toUpperCase() : 'P'}
+                                </span>
+                            )}
+                        </div>
                     </button>
 
                     {/* Logout Icon */}
@@ -130,78 +184,99 @@ export default function Navbar({ activeTab = 'dasbor', onTabChange, onNavigate, 
                 </div>
             </header>
 
-            {/* ── Modal Konfirmasi Logout ── */}
-            {showLogoutModal && (
-                <div style={{
-                    position: 'fixed', inset: 0,
-                    background: 'rgba(0,0,0,0.30)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    zIndex: 9999,
-                    animation: 'navFadeIn 0.2s ease',
-                }}>
-                    <div style={{
-                        background: '#ffffff',
-                        borderRadius: 20,
-                        width: 340,
-                        padding: '32px 30px 26px',
-                        boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
-                        fontFamily: "'Inter','Outfit',sans-serif",
-                        animation: 'navSlideUp 0.25s ease',
-                    }}>
-                        <p style={{
-                            fontSize: '1.15rem', fontWeight: 700,
-                            color: '#0c233e', margin: '0 0 26px',
-                            textAlign: 'left', lineHeight: 1.35,
-                        }}>
-                            Yakin ingin keluar dari sistem?
-                        </p>
+            {/* ── Modal Konfirmasi Logout Presisi & Indah ── */}
+            <AnimatePresence>
+                {showLogoutModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-[#071626]/70 backdrop-blur-md z-[9999] flex items-center justify-center p-4 sm:p-6"
+                        onClick={() => setShowLogoutModal(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.85, y: 20, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.85, y: 20, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 340, damping: 25 }}
+                            className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-slate-100 relative overflow-hidden flex flex-col items-center text-center"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Background Soft Red Glow Gradient */}
+                            <div className="absolute -top-16 -right-16 w-36 h-36 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start' }}>
-                            {/* Tidak */}
+                            {/* Top Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setShowLogoutModal(false)}
-                                style={{
-                                    background: '#d4d4d4',
-                                    color: '#333',
-                                    border: 'none',
-                                    borderRadius: 999,
-                                    padding: '9px 28px',
-                                    fontSize: '0.95rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    transition: 'background 0.2s',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.background = '#bebebe'}
-                                onMouseLeave={e => e.currentTarget.style.background = '#d4d4d4'}
+                                className="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+                                title="Tutup"
                             >
-                                Tidak
+                                ✕
                             </button>
 
-                            {/* Ya */}
-                            <button
-                                type="button"
-                                onClick={() => { setShowLogoutModal(false); handleLogout(); }}
-                                style={{
-                                    background: 'linear-gradient(135deg,#4caac4 0%,#257393 100%)',
-                                    color: '#fff',
-                                    border: 'none',
-                                    borderRadius: 999,
-                                    padding: '9px 32px',
-                                    fontSize: '0.95rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    transition: 'opacity 0.2s',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
-                                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+                            {/* Glowing Red Warning Icon Box */}
+                            <motion.div 
+                                initial={{ scale: 0.7, rotate: -10 }}
+                                animate={{ scale: 1, rotate: 0 }}
+                                transition={{ type: "spring", stiffness: 350, damping: 20 }}
+                                className="w-16 h-16 rounded-2xl bg-rose-50 border-2 border-rose-100 text-rose-500 flex items-center justify-center mb-4 shadow-sm relative shrink-0"
                             >
-                                Ya
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                </svg>
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-rose-500 rounded-full border-2 border-white animate-ping"></span>
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                            </motion.div>
+
+                            {/* Title & Body Description */}
+                            <h3 className="font-extrabold text-slate-900 text-lg leading-snug mb-1">
+                                Konfirmasi Sesi Keluar
+                            </h3>
+                            <p className="text-xs text-slate-500 font-medium leading-relaxed mb-6 max-w-[260px]">
+                                Apakah Anda yakin ingin keluar dari <span className="font-bold text-slate-700">MindMetrics</span>? Anda harus masuk kembali untuk melanjutkan tes.
+                            </p>
+
+                            {/* Action Buttons Row */}
+                            <div className="flex items-center justify-center gap-3 w-full">
+                                {/* Batal Button */}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowLogoutModal(false)}
+                                    className="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-full transition-all cursor-pointer border border-slate-200/80 active:scale-95"
+                                >
+                                    Batal
+                                </button>
+
+                                {/* Ya, Keluar Button */}
+                                <motion.button
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    type="button"
+                                    onClick={() => {
+                                        setShowLogoutModal(false);
+                                        handleLogout();
+                                    }}
+                                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white text-xs font-extrabold rounded-full shadow-md hover:shadow-rose-500/25 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                                >
+                                    <span>Ya, Keluar</span>
+                                    <span>➔</span>
+                                </motion.button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Command Palette Modal */}
+            <CommandPaletteModal
+                isOpen={showCmdPalette}
+                onClose={() => setShowCmdPalette(false)}
+                onNavigate={onNavigate}
+                onOpenModal={onOpenModal}
+            />
 
             <style>{`
                 @keyframes navFadeIn  { from { opacity:0 } to { opacity:1 } }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import '../../css/LandingPage/LandingPage.css';
 import HeroSection from '../Component/LandingPageComponent/HeroSection';
 import DiscOverviewSection from '../Component/LandingPageComponent/DiscOverviewSection';
@@ -36,9 +37,21 @@ export default function LandingPage() {
 
             {/* Main Sections Container (Figma Unified Container Card) */}
             <div className="max-w-4xl mx-auto px-3 sm:px-6 md:px-8 pb-0">
-                <div className="relative overflow-hidden w-full explanation-card-bg rounded-t-[24px] md:rounded-t-[30px] rounded-b-none pt-4 sm:pt-6 md:pt-8 px-4 sm:px-6 md:px-8 pb-0 shadow-md animate-fade-in-up">
+                <motion.div 
+                    initial={{ opacity: 0, y: 45 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative overflow-hidden w-full explanation-card-bg rounded-t-[24px] md:rounded-t-[30px] rounded-b-none pt-4 sm:pt-6 md:pt-8 px-4 sm:px-6 md:px-8 pb-0 shadow-md"
+                >
                     {/* Top-Left Decorative Accent Blob */}
-                    <div className="absolute -top-10 -left-10 w-36 h-36 bg-white/40 rounded-full blur-xs pointer-events-none"></div>
+                    <motion.div 
+                        animate={{ 
+                            scale: [1, 1.1, 1],
+                            opacity: [0.35, 0.55, 0.35]
+                        }}
+                        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                        className="absolute -top-10 -left-10 w-36 h-36 bg-white/40 rounded-full blur-xs pointer-events-none"
+                    ></motion.div>
 
                     {/* Nested Sections */}
                     <div className="relative z-10 space-y-6 sm:space-y-8 md:space-y-10">
@@ -46,9 +59,15 @@ export default function LandingPage() {
                         <DiscOverviewSection />
 
                         {/* Heading */}
-                        <h2 className="section-title-disc text-center my-3 sm:my-4 md:my-6 text-lg sm:text-xl md:text-2xl">
+                        <motion.h2 
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.6 }}
+                            className="section-title-disc text-center my-3 sm:my-4 md:my-6 text-lg sm:text-xl md:text-2xl"
+                        >
                             Apa itu DISC?
-                        </h2>
+                        </motion.h2>
 
                         {/* Section 2: Apa itu DISC? */}
                         <DiscDetailsSection />
@@ -57,27 +76,35 @@ export default function LandingPage() {
                         <StepsSection />
                     </div>
                     <Footer />
-                </div>
+                </motion.div>
             </div>
 
             {/* Auto Scroll To Top Floating Button */}
-            {showScrollTop && (
-                <button
-                    onClick={scrollToTop}
-                    aria-label="Scroll to Top"
-                    className="fixed bottom-6 right-6 z-50 p-2.5 md:p-3 bg-gradient-to-r from-[#59b8cb] to-[#398FA7] text-white rounded-full shadow-[0_4px_16px_rgba(57,143,167,0.45)] hover:shadow-[0_6px_22px_rgba(57,143,167,0.65)] hover:scale-110 active:scale-95 transition-all duration-300 animate-bounce-slow flex items-center justify-center group cursor-pointer border border-white/30"
-                >
-                    <svg 
-                        className="w-5 h-5 transform group-hover:-translate-y-1 transition-transform duration-200" 
-                        fill="none" 
-                        viewBox="0 0 24 24" 
-                        stroke="currentColor" 
-                        strokeWidth={2.5}
+            <AnimatePresence>
+                {showScrollTop && (
+                    <motion.button
+                        onClick={scrollToTop}
+                        initial={{ opacity: 0, scale: 0.4, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.4, y: 20 }}
+                        whileHover={{ scale: 1.12, y: -2 }}
+                        whileTap={{ scale: 0.9 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                        aria-label="Scroll to Top"
+                        className="fixed bottom-6 right-6 z-50 p-2.5 md:p-3 bg-gradient-to-r from-[#59b8cb] to-[#398FA7] text-white rounded-full shadow-[0_4px_16px_rgba(57,143,167,0.45)] hover:shadow-[0_8px_24px_rgba(57,143,167,0.65)] flex items-center justify-center group cursor-pointer border border-white/30"
                     >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
-                    </svg>
-                </button>
-            )}
+                        <svg 
+                            className="w-5 h-5 transform group-hover:-translate-y-1 transition-transform duration-200" 
+                            fill="none" 
+                            viewBox="0 0 24 24" 
+                            stroke="currentColor" 
+                            strokeWidth={2.5}
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+                        </svg>
+                    </motion.button>
+                )}
+            </AnimatePresence>
         </main>
     );
 }

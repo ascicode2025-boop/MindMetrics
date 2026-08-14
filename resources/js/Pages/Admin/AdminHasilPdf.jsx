@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import AdminLayout from '../../Component/Admin/AdminLayout';
 import { PdfCoverPage, PdfReportPage } from '../../Component/Peserta/Pdf';
+import { adminApi } from '../../services/api';
 import '../../../css/Admin/AdminHasilPdf.css';
 
 function StarShape({ color }) {
@@ -13,13 +15,23 @@ function StarShape({ color }) {
 }
 
 export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
-    const participant = pageData.participant || {
-        name: 'Nadine Maulia',
-        date: '09/08/2026',
-        profile: ['I', 'S'],
-        status: 'Selesai Tes'
-    };
+    const queryParams = useMemo(() => new URLSearchParams(window.location.search), []);
+    const fallbackUserId = queryParams.get('userId');
+    const fallbackResultId = queryParams.get('resultId');
+    const fallbackName = queryParams.get('name') || 'PESERTA';
 
+    const participant = useMemo(() => {
+        return pageData.participant || {
+            id: fallbackUserId ? parseInt(fallbackUserId, 10) : null,
+            result_id: fallbackResultId ? parseInt(fallbackResultId, 10) : null,
+            name: fallbackName,
+            date: '09/08/2026',
+            profile: ['I', 'S'],
+            status: 'Selesai Tes'
+        };
+    }, [pageData.participant, fallbackUserId, fallbackResultId, fallbackName]);
+
+    const [discResult, setDiscResult]     = useState(null);
     const [pdfUrl, setPdfUrl]             = useState(null);
     const [isGenerating, setIsGenerating] = useState(true);
     const [errorMsg, setErrorMsg]         = useState(null);
@@ -28,50 +40,116 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
     const page1Ref = useRef(null);
     const page2Ref = useRef(null);
 
+    // Fetch real DISC result from backend API for this participant
     useEffect(() => {
+        if (!participant?.id) {
+            return;
+        }
+
+        const params = participant.result_id ? { result_id: participant.result_id } : {};
+        adminApi.getParticipantResult(participant.id, params)
+            .then(res => {
+                if (res.data?.result) {
+                    setDiscResult(res.data.result);
+                }
+            })
+            .catch(err => {
+                console.error('Failed to fetch participant result:', err);
+            });
+    }, [participant?.id, participant?.result_id]);
+
+    // Memorize discResultData to prevent new object references on every render
+    const discResultData = useMemo(() => {
+        if (discResult) {
+            return {
+                trait:         `${discResult.profile_name || 'DISC Profile'} (${discResult.dominant_profile})`,
+                tagline:       discResult.profile_tagline || 'Asesmen Kepribadian DISC',
+                quote:         discResult.profile_quote ? `*${discResult.profile_quote}*` : '',
+                summary:       discResult.ai_about?.split(/\n+/)[0] || '',
+                communication: discResult.ai_communication || '',
+                d: Math.round(discResult.percent_d ?? 0),
+                i: Math.round(discResult.percent_i ?? 0),
+                s: Math.round(discResult.percent_s ?? 0),
+                c: Math.round(discResult.percent_c ?? 0),
+            };
+        }
+        return {
+            trait:         `${participant.profile_name || 'DISC Profile'} (${Array.isArray(participant.profile) ? participant.profile.join('') : (participant.profile || 'IS')})`,
+            tagline:       'Asesmen Kepribadian DISC',
+            quote:         '*Pribadi yang berdedikasi dan berorientasi pada pengembangan diri.*',
+            summary:       'Peserta telah menyelesaikan tes asesmen DISC secara lengkap.',
+            communication: 'Dapat menyesuaikan gaya komunikasi sesuai lingkungan.',
+            d: Math.round(participant.percent_d ?? 25),
+            i: Math.round(participant.percent_i ?? 25),
+            s: Math.round(participant.percent_s ?? 25),
+            c: Math.round(participant.percent_c ?? 25),
+        };
+    }, [discResult, participant?.profile, participant?.profile_name, participant?.percent_d, participant?.percent_i, participant?.percent_s, participant?.percent_c]);
+
+    // Generate PDF once discResultData is ready
+    useEffect(() => {
+        let isMounted = true;
+
         const timer = setTimeout(async () => {
             try {
-                const html2canvas = (await import('html2canvas')).default;
-                const { jsPDF }   = await import('jspdf');
+                const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+                    import('html2canvas'),
+                    import('jspdf')
+                ]);
+
+                if (!isMounted || !page1Ref.current || !page2Ref.current) return;
 
                 const canvasOpt = {
-                    scale:       2,
+                    scale:       1.5,
                     useCORS:     true,
                     logging:     false,
                     width:       794,
                     height:      1123,
                     windowWidth: 794,
                     windowHeight: 1123,
+                    backgroundColor: '#ffffff',
                 };
 
-                const canvas1 = await html2canvas(page1Ref.current, canvasOpt);
-                const canvas2 = await html2canvas(page2Ref.current, canvasOpt);
+                const [canvas1, canvas2] = await Promise.all([
+                    html2canvas(page1Ref.current, canvasOpt),
+                    html2canvas(page2Ref.current, canvasOpt)
+                ]);
 
-                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                if (!isMounted) return;
 
-                pdf.addImage(canvas1.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, 210, 297);
+                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+                pdf.addImage(canvas1.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
                 pdf.addPage();
-                pdf.addImage(canvas2.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, 210, 297);
+                pdf.addImage(canvas2.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
 
                 const blob    = pdf.output('blob');
                 const blobUrl = URL.createObjectURL(blob);
-                setPdfUrl(blobUrl);
+
+                setPdfUrl(prevUrl => {
+                    if (prevUrl) URL.revokeObjectURL(prevUrl);
+                    return blobUrl;
+                });
                 setIsGenerating(false);
             } catch (err) {
                 console.error('PDF generation error:', err);
-                setErrorMsg('Gagal membuat PDF. Silakan coba lagi.');
-                setIsGenerating(false);
+                if (isMounted) {
+                    setErrorMsg('Gagal membuat PDF. Silakan coba lagi.');
+                    setIsGenerating(false);
+                }
             }
-        }, 800);
+        }, 250);
 
-        return () => clearTimeout(timer);
-    }, []);
+        return () => {
+            isMounted = false;
+            clearTimeout(timer);
+        };
+    }, [discResultData]);
 
     const handleDownload = () => {
         if (!pdfUrl) return;
         const a = document.createElement('a');
         a.href     = pdfUrl;
-        a.download = `Laporan_DISC_${participant.name.replace(/\s+/g, '_')}.pdf`;
+        a.download = `Laporan_DISC_${(participant.name || 'Peserta').replace(/\s+/g, '_')}.pdf`;
         a.click();
         setShowSuccess(true);
     };
@@ -91,45 +169,26 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
         pointerEvents: 'none',
     };
 
-    // Construct profile trait details based on participant profile
-    const profileStr = Array.isArray(participant.profile) ? participant.profile.join('') : 'IS';
-    const discDetailsMap = {
-        IS: {
-            trait: 'THE INSPIRER (IS)',
-            tagline: 'Influence + Steadiness',
-            quote: '*Pribadi yang hangat, komunikatif, dan suportif dalam membangun hubungan.*',
-            summary: 'Peserta merupakan pribadi yang mudah bergaul, antusias, dan peduli terhadap hubungan dengan orang lain. Cenderung menciptakan suasana yang nyaman dan positif, serta mempertimbangkan perasaan orang lain.',
-            communication: 'Cenderung terbuka, ramah, dan antusias ketika berkomunikasi dengan orang lain.',
-            d: 20, i: 85, s: 50, c: 13,
-        },
-        DC: {
-            trait: 'THE CONDUCTOR (DC)',
-            tagline: 'Dominance + Conscientiousness',
-            quote: '*Pribadi yang tegas, analitis, dan berorientasi pada hasil presisi.*',
-            summary: 'Peserta merupakan sosok yang fokus pada pencapaian target dengan standar kualitas tinggi. Menyoroti efisiensi, fakta, dan eksekusi yang terstruktur.',
-            communication: 'Langsung pada inti masalah, objektif, serta mendasarkan argumen pada data konkret.',
-            d: 75, i: 20, s: 30, c: 80,
-        }
-    };
-
-    const discData = discDetailsMap[profileStr] || discDetailsMap['IS'];
+    const userNameUpper = (participant.name || 'PESERTA').toUpperCase();
+    const dateStrFormatted = discResult?.completed_at_full || participant.date || '09 Agustus 2026';
 
     return (
         <AdminLayout currentPath="/admin/peserta" activeTab="peserta" onNavigate={onNavigate}>
             <div className="admin-hasilpdf-wrapper">
-                {/* Off-screen render targets for html2canvas */}
+
+                {/* Off-screen render targets MUST BE UNCONDITIONAL so DOM refs are always attached */}
                 <div style={hiddenStyle}>
                     <div ref={page1Ref}>
-                        <PdfCoverPage userName={participant.name.toUpperCase()} dateStr={participant.date || '09/08/2026'} />
+                        <PdfCoverPage userName={userNameUpper} dateStr={participant.date || '09/08/2026'} />
                     </div>
                 </div>
 
                 <div style={{ ...hiddenStyle, top: '-12000px' }}>
                     <div ref={page2Ref}>
                         <PdfReportPage
-                            userName={participant.name.toUpperCase()}
-                            assessmentDate={participant.date || '09 Agustus 2026'}
-                            discResult={discData}
+                            userName={userNameUpper}
+                            assessmentDate={dateStrFormatted}
+                            discResult={discResultData}
                         />
                     </div>
                 </div>
@@ -159,7 +218,7 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
                         type="button"
                         className="admin-download-btn"
                         onClick={handleDownload}
-                        disabled={isGenerating || !!errorMsg}
+                        disabled={isGenerating || !pdfUrl}
                     >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -177,7 +236,7 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
                         <h1 className="admin-peserta-title">Hasil Asesmen DISC</h1>
                     </div>
                     <p className="admin-peserta-subtitle">
-                        Laporan hasil asesmen peserta <strong>{participant.name}</strong> ({participant.date || '09/08/2026'}).
+                        Laporan resmi hasil asesmen peserta <strong>{participant.name}</strong> ({dateStrFormatted}).
                     </p>
                 </div>
 
@@ -186,7 +245,7 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
                     {isGenerating && (
                         <div className="admin-hasilpdf-loading-box">
                             <div className="admin-hasilpdf-spinner" />
-                            <span>Menyiapkan Dokumen PDF...</span>
+                            <span>Menyiapkan Laporan PDF Asli Peserta...</span>
                         </div>
                     )}
                     {errorMsg && (
@@ -197,32 +256,30 @@ export default function AdminHasilPdf({ pageData = {}, onNavigate }) {
                     {!isGenerating && !errorMsg && pdfUrl && (
                         <iframe
                             src={`${pdfUrl}#toolbar=1&view=FitH`}
+                            title={`Laporan DISC - ${participant.name}`}
                             className="admin-hasilpdf-iframe"
-                            title="Laporan Hasil DISC"
                         />
                     )}
                 </div>
 
-                {/* Modal Sukses Download */}
-                {showSuccess && (
-                    <div className="admin-pdf-modal-overlay">
-                        <div className="admin-pdf-modal-card">
-                            <div className="admin-pdf-modal-header-line" />
-                            <div className="admin-pdf-modal-body">
-                                <div className="admin-pdf-modal-icon-circle">
-                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="20 6 9 17 4 12" />
-                                    </svg>
-                                </div>
-                                <h3>Berhasil Mengunduh PDF!</h3>
-                                <p>Dokumen laporan hasil asesmen {participant.name} tersimpan.</p>
-                                <button type="button" onClick={() => setShowSuccess(false)}>
-                                    Oke
-                                </button>
+                {/* Alert Notification Toast */}
+                <AnimatePresence>
+                    {showSuccess && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+                            onAnimationComplete={() => setTimeout(() => setShowSuccess(false), 3000)}
+                            className="fixed bottom-6 right-6 bg-[#132D46] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 z-50 border border-cyan-500/30"
+                        >
+                            <span className="text-xl">✅</span>
+                            <div>
+                                <h4 className="font-bold text-sm text-cyan-300">Berhasil Mengunduh!</h4>
+                                <p className="text-xs text-slate-300">File PDF laporan resmi telah tersimpan.</p>
                             </div>
-                        </div>
-                    </div>
-                )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </AdminLayout>
     );

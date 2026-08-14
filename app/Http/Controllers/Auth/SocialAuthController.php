@@ -53,7 +53,10 @@ class SocialAuthController extends Controller
 
         $token = $user->createToken('auth-token')->plainTextToken;
 
-        // Redirect ke frontend (React) dengan membawa token
-        return redirect('/login?token=' . urlencode($token));
+        // Tentukan target dashboard berdasarkan role
+        $target = ($user->role === 'admin') ? '/admin/dashboard' : '/peserta/dashboard';
+
+        // Redirect ke frontend (React) dengan membawa token langsung ke target dashboard
+        return redirect($target . '?token=' . urlencode($token));
     }
 }

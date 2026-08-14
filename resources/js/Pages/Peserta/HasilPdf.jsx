@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../../Component/Peserta/Navbar';
 import Footer from '../../Component/Footer';
 import { PdfCoverPage, PdfReportPage } from '../../Component/Peserta/Pdf';
+import { auth, discApi } from '../../services/api';
 import '../../../css/Footer.css';
 import '../../../css/Peserta/HasilPdf.css';
 
@@ -19,64 +21,114 @@ export default function HasilPdf({ onNavigate }) {
     const [isGenerating, setIsGenerating] = useState(true);
     const [errorMsg, setErrorMsg]         = useState(null);
     const [showSuccess, setShowSuccess]   = useState(false);
+    const [discResult, setDiscResult]     = useState(null);
 
     const page1Ref = useRef(null);
     const page2Ref = useRef(null);
 
+    const user     = auth.getUser();
+    const userName = user?.name?.toUpperCase() || 'PESERTA';
+
+    // Load DISC result
     useEffect(() => {
-        // Beri waktu agar gambar & font termuat terlebih dahulu
+        const cached = localStorage.getItem('disc_result');
+        if (cached) {
+            try {
+                setDiscResult(JSON.parse(cached));
+                return;
+            } catch {}
+        }
+        discApi.getResult()
+            .then(res => { if (res.data?.result) setDiscResult(res.data.result); })
+            .catch(() => {});
+    }, []);
+
+    // Generate PDF once discResult is loaded
+    useEffect(() => {
+        if (!discResult) return;
+
+        let isMounted = true;
+
         const timer = setTimeout(async () => {
             try {
-                // Import html2canvas dan jsPDF secara dinamis
-                const html2canvas = (await import('html2canvas')).default;
-                const { jsPDF }   = await import('jspdf');
+                // Preload libraries concurrently
+                const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+                    import('html2canvas'),
+                    import('jspdf')
+                ]);
+
+                if (!isMounted || !page1Ref.current || !page2Ref.current) return;
 
                 const canvasOpt = {
-                    scale:       2,
-                    useCORS:     true,
-                    logging:     false,
-                    width:       794,   // px = 210mm @96dpi
-                    height:      1123,  // px = 297mm @96dpi
+                    scale: 1.5,
+                    useCORS: true,
+                    logging: false,
+                    width: 794,
+                    height: 1123,
                     windowWidth: 794,
                     windowHeight: 1123,
+                    backgroundColor: '#ffffff',
                 };
 
-                // Tangkap halaman 1 (Cover)
-                const canvas1 = await html2canvas(page1Ref.current, canvasOpt);
-                // Tangkap halaman 2 (Laporan)
-                const canvas2 = await html2canvas(page2Ref.current, canvasOpt);
+                // Render both pages in parallel for ultra-fast performance
+                const [canvas1, canvas2] = await Promise.all([
+                    html2canvas(page1Ref.current, canvasOpt),
+                    html2canvas(page2Ref.current, canvasOpt)
+                ]);
 
-                // Buat PDF dengan jsPDF
-                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                if (!isMounted) return;
 
-                // Halaman 1
-                pdf.addImage(canvas1.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, 210, 297);
-                // Halaman 2
+                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+                pdf.addImage(canvas1.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
                 pdf.addPage();
-                pdf.addImage(canvas2.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, 210, 297);
+                pdf.addImage(canvas2.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
 
-                const blob   = pdf.output('blob');
+                const blob    = pdf.output('blob');
                 const blobUrl = URL.createObjectURL(blob);
+
                 setPdfUrl(blobUrl);
                 setIsGenerating(false);
             } catch (err) {
                 console.error('PDF generation error:', err);
-                setErrorMsg('Gagal membuat PDF. Silakan coba lagi.');
-                setIsGenerating(false);
+                if (isMounted) {
+                    setErrorMsg('Gagal membuat PDF. Silakan coba lagi.');
+                    setIsGenerating(false);
+                }
             }
-        }, 800); // tunggu 800ms agar semua aset termuat
+        }, 100);
 
-        return () => clearTimeout(timer);
-    }, []);
+        return () => {
+            isMounted = false;
+            clearTimeout(timer);
+        };
+    }, [discResult]);
 
     const handleDownload = () => {
         if (!pdfUrl) return;
         const a = document.createElement('a');
         a.href     = pdfUrl;
-        a.download = 'Laporan_Hasil_DISC.pdf';
+        a.download = `Laporan_Hasil_DISC_${userName.replace(/\s+/g, '_')}.pdf`;
         a.click();
         setShowSuccess(true);
     };
+
+    const today = new Date();
+    const dateStr = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
+    const dateStrFull = today.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    // Build discResultData for PdfReportPage
+    const discResultData = discResult ? {
+        trait:         `${discResult.profile_name} (${discResult.dominant_profile})`,
+        tagline:       discResult.profile_tagline,
+        quote:         discResult.profile_quote ? `*${discResult.profile_quote}*` : '',
+        summary:       discResult.ai_about?.split(/\n+/)[0] || '',
+        communication: discResult.ai_communication || '',
+        d: Math.round(discResult.percent_d ?? 0),
+        i: Math.round(discResult.percent_i ?? 0),
+        s: Math.round(discResult.percent_s ?? 0),
+        c: Math.round(discResult.percent_c ?? 0),
+    } : { trait: '—', tagline: '—', quote: '', summary: '', communication: '', d: 0, i: 0, s: 0, c: 0 };
+
 
 
     /* ── Render target — di luar viewport, tidak mempengaruhi layout ── */
@@ -95,22 +147,15 @@ export default function HasilPdf({ onNavigate }) {
             {/* ── Off-screen render targets untuk html2canvas ── */}
             <div style={hiddenStyle}>
                 <div ref={page1Ref}>
-                    <PdfCoverPage userName="NADINE MAULIA" dateStr="09/08/2026" />
+                    <PdfCoverPage userName={userName} dateStr={dateStr} />
                 </div>
             </div>
             <div style={{ ...hiddenStyle, top: '-12000px' }}>
                 <div ref={page2Ref}>
                     <PdfReportPage
-                        userName="NADINE MAULIA"
-                        assessmentDate="09 Agustus 2026"
-                        discResult={{
-                            trait:         'THE INSPIRER (IS)',
-                            tagline:       'Influence + Steadiness',
-                            quote:         '*Pribadi yang hangat, komunikatif, dan suportif dalam membangun hubungan.*',
-                            summary:       'Kamu merupakan pribadi yang mudah bergaul, antusias, dan peduli terhadap hubungan dengan orang lain. Kamu cenderung menciptakan suasana yang nyaman dan positif, serta mempertimbangkan perasaan orang lain dalam berinteraksi.',
-                            communication: 'Cenderung terbuka, ramah, dan antusias ketika berkomunikasi dengan orang lain.',
-                            d: 20, i: 85, s: 50, c: 13,
-                        }}
+                        userName={userName}
+                        assessmentDate={dateStrFull}
+                        discResult={discResultData}
                     />
                 </div>
             </div>
@@ -180,85 +225,72 @@ export default function HasilPdf({ onNavigate }) {
 
             <Footer />
 
-            {/* ── Modal Sukses Download ── */}
-            {showSuccess && (
-                <div style={{
-                    position: 'fixed', inset: 0,
-                    background: 'rgba(0,0,0,0.35)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    zIndex: 9999,
-                    animation: 'hasilpdfFadeIn 0.2s ease',
-                }}>
-                    <div style={{
-                        background: '#ffffff',
-                        borderRadius: 18,
-                        width: 320,
-                        overflow: 'hidden',
-                        boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
-                        animation: 'hasilpdfSlideUp 0.25s ease',
-                    }}>
-                        {/* Header teal */}
-                        <div style={{
-                            height: 14,
-                            background: 'linear-gradient(90deg, #4caac4 0%, #257393 100%)',
-                            borderRadius: '18px 18px 0 0',
-                        }} />
+            {/* ── Modal Sukses Download (Beautified) ── */}
+            <AnimatePresence>
+                {showSuccess && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-[#071626]/70 backdrop-blur-md z-[9999] flex items-center justify-center p-4 sm:p-6"
+                        onClick={() => setShowSuccess(false)}
+                        style={{ position: 'fixed', inset: 0 }}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.85, y: 20, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.85, y: 20, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 340, damping: 25 }}
+                            className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-slate-100 relative overflow-hidden flex flex-col items-center text-center"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Background Soft Glow */}
+                            <div className="absolute -top-16 -right-16 w-36 h-36 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                        {/* Body */}
-                        <div style={{
-                            padding: '28px 32px 26px',
-                            textAlign: 'center',
-                            fontFamily: "'Inter','Outfit',sans-serif",
-                        }}>
-                            {/* Centang ikon */}
-                            <div style={{
-                                width: 56, height: 56, borderRadius: '50%',
-                                background: 'linear-gradient(135deg,#4caac4,#257393)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                margin: '0 auto 16px',
-                            }}>
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                                    stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                            </div>
-
-                            <p style={{
-                                fontSize: '1.1rem', fontWeight: 700,
-                                color: '#0c233e', margin: '0 0 22px',
-                            }}>
-                                Berhasil mengunduh PDF!
-                            </p>
-
+                            {/* Top Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setShowSuccess(false)}
-                                style={{
-                                    background: 'linear-gradient(135deg,#4caac4 0%,#257393 100%)',
-                                    color: '#fff',
-                                    border: 'none',
-                                    borderRadius: 999,
-                                    padding: '9px 36px',
-                                    fontSize: '0.95rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    letterSpacing: '0.02em',
-                                    transition: 'opacity 0.2s',
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
-                                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+                                className="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+                                title="Tutup"
+                            >
+                                ✕
+                            </button>
+
+                            {/* MetricBot Mascot */}
+                            <motion.div 
+                                initial={{ y: 15, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                                className="w-24 h-24 mb-4 mx-auto overflow-hidden rounded-full border-4 border-slate-50 shadow-md bg-slate-50"
+                            >
+                                <img 
+                                    src="/Assets/mascot_metricbot.jpg" 
+                                    alt="MetricBot" 
+                                    className="w-full h-full object-cover object-top"
+                                />
+                            </motion.div>
+
+                            <h3 className="font-extrabold text-slate-900 text-lg leading-snug mb-2">
+                                Berhasil Mengunduh!
+                            </h3>
+                            <p className="text-xs text-slate-500 font-medium leading-relaxed mb-6 max-w-[260px]">
+                                Dokumen laporan hasil asesmen <strong className="text-slate-700">Nadine Maulia</strong> berhasil tersimpan ke perangkat Anda.
+                            </p>
+
+                            <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                type="button"
+                                className="w-full py-2.5 px-4 bg-gradient-to-r from-[#4caac4] to-[#257393] hover:from-[#3a8fa7] hover:to-[#1a5a75] text-white text-xs font-extrabold rounded-full shadow-md transition-all cursor-pointer flex items-center justify-center"
+                                onClick={() => setShowSuccess(false)}
                             >
                                 Oke
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <style>{`
-                @keyframes hasilpdfFadeIn  { from { opacity:0 } to { opacity:1 } }
-                @keyframes hasilpdfSlideUp { from { transform:translateY(24px);opacity:0 } to { transform:translateY(0);opacity:1 } }
-            `}</style>
+                            </motion.button>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

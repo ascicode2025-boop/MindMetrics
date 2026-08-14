@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 // Icons for Steps
 function UserPlusIcon() {
@@ -32,7 +33,7 @@ function ProfileTargetIcon() {
 
 function RightArrowIcon() {
     return (
-        <svg className="w-6 h-6 text-[#52bce3] hidden md:block shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg className="w-6 h-6 text-[#52bce3] hidden md:block shrink-0 animate-arrow-x" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
         </svg>
     );
@@ -40,67 +41,135 @@ function RightArrowIcon() {
 
 function DownArrowIcon() {
     return (
-        <svg className="w-5 h-5 text-[#3990B3] block md:hidden shrink-0 my-0.5 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg className="w-5 h-5 text-[#3990B3] block md:hidden shrink-0 my-0.5 opacity-80 animate-arrow-y" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
     );
 }
 
+const containerVariants = {
+    hidden: {},
+    visible: {
+        transition: {
+            staggerChildren: 0.2,
+        },
+    },
+};
+
+const stepCardVariants = {
+    hidden: { opacity: 0, y: 40, scale: 0.92 },
+    visible: { 
+        opacity: 1, 
+        y: 0, 
+        scale: 1,
+        transition: { duration: 0.6, type: "spring", stiffness: 110, damping: 14 }
+    },
+};
+
 export default function StepsSection() {
     return (
-        <section id="alur" className="w-full steps-card-bg rounded-[22px] md:rounded-[30px] p-5 md:p-7 my-6 shadow-sm border border-[#C5F3EF]">
+        <motion.section 
+            id="alur" 
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.7 }}
+            className="w-full steps-card-bg rounded-[22px] md:rounded-[30px] p-5 md:p-7 my-6 shadow-sm border border-[#C5F3EF]"
+        >
             {/* Heading */}
-            <h2 className="section-title-disc text-center mb-6">
+            <motion.h2 
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+                className="section-title-disc text-center mb-6"
+            >
                 Ketahui Dirimu dengan 3 Langkah Sederhana:
-            </h2>
+            </motion.h2>
 
             {/* Steps Container */}
-            <div className="flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-4 md:gap-6 max-w-3xl mx-auto">
+            <motion.div 
+                variants={containerVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-30px" }}
+                className="flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-4 md:gap-6 max-w-3xl mx-auto"
+            >
                 {/* Step 1 */}
-                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                <motion.div 
+                    variants={stepCardVariants}
+                    whileHover={{ y: -8, scale: 1.04 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 18 }}
+                    className="flex flex-col w-full max-w-[160px] md:max-w-[165px] drop-shadow-md group cursor-pointer relative"
+                >
                     <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
-                        <div className="group-hover:scale-110 transition-transform duration-200">
+                        <motion.div 
+                            whileHover={{ scale: 1.15, rotate: -5 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="group-hover:scale-110 transition-transform duration-200"
+                        >
                             <UserPlusIcon />
-                        </div>
+                        </motion.div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md group-hover:from-[#57afcd] group-hover:to-[#2e7d9d] transition-colors">
                         <h3 className="step-card-title">Registrasi</h3>
                         <p className="text-[10px] text-white/90 font-medium mt-0.5">Buat Akunmu</p>
                     </div>
-                </div>
+                </motion.div>
 
                 <RightArrowIcon />
                 <DownArrowIcon />
 
                 {/* Step 2 */}
-                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                <motion.div 
+                    variants={stepCardVariants}
+                    whileHover={{ y: -8, scale: 1.04 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 18 }}
+                    className="flex flex-col w-full max-w-[160px] md:max-w-[165px] drop-shadow-md group cursor-pointer relative"
+                >
                     <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
-                        <div className="group-hover:scale-110 transition-transform duration-200">
+                        <motion.div 
+                            whileHover={{ scale: 1.15, rotate: 5 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="group-hover:scale-110 transition-transform duration-200"
+                        >
                             <ClipboardCheckIcon />
-                        </div>
+                        </motion.div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md group-hover:from-[#57afcd] group-hover:to-[#2e7d9d] transition-colors">
                         <h3 className="step-card-title">Lakukan Tes</h3>
                         <p className="text-[10px] text-white/90 font-medium mt-0.5">Jawab 24 Soal</p>
                     </div>
-                </div>
+                </motion.div>
 
                 <RightArrowIcon />
                 <DownArrowIcon />
 
                 {/* Step 3 */}
-                <div className="flex flex-col w-full max-w-[160px] md:max-w-[165px] transition-all duration-200 hover:-translate-y-1 drop-shadow-sm group cursor-pointer relative">
+                <motion.div 
+                    variants={stepCardVariants}
+                    whileHover={{ y: -8, scale: 1.04 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 18 }}
+                    className="flex flex-col w-full max-w-[160px] md:max-w-[165px] drop-shadow-md group cursor-pointer relative"
+                >
                     <div className="bg-white border-t border-x border-[#9EE2EE] rounded-t-full pt-5 pb-3 px-4 flex justify-center items-center">
-                        <div className="group-hover:scale-110 transition-transform duration-200">
+                        <motion.div 
+                            whileHover={{ scale: 1.15, rotate: -5 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            className="group-hover:scale-110 transition-transform duration-200"
+                        >
                             <ProfileTargetIcon />
-                        </div>
+                        </motion.div>
                     </div>
-                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md">
+                    <div className="bg-gradient-to-b from-[#64B9D6] to-[#3990B3] text-white rounded-b-xl p-3 text-center shadow-md group-hover:from-[#57afcd] group-hover:to-[#2e7d9d] transition-colors">
                         <h3 className="step-card-title">Temukan</h3>
                         <p className="text-[10px] text-white/90 font-medium mt-0.5">Profil Kepribadianmu</p>
                     </div>
-                </div>
-            </div>
-        </section>
+                </motion.div>
+            </motion.div>
+        </motion.section>
     );
 }
